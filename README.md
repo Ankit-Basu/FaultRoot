@@ -19,20 +19,24 @@ The failing service sits on the ground line. Everything that relies on it grows 
 
 - Changes from the 24 hours before the incident are ranked, both on the failing service and on services up to three steps below it.
 - Each score is split into its three parts, with a sentence saying how the change could have reached the failing service.
+- The 24 hours before the incident can be rewound or replayed, to see which changes had been made by then.
 - The app says what it could not check. A service that has never reported a change is marked "No history", because silence from it proves nothing.
 
 **Services and changes**
 
+- A map shows every service and what it relies on. Choosing one shows what would be affected if it failed, and where the cause could be.
 - Services can be added, edited and deleted, along with what each one relies on.
 - Changes can be recorded by hand or sent from a pipeline, and filtered by service and kind.
+- A 30-day view puts what broke above what changed. A change confirmed as a cause links to its incident.
 - The overview shows the average time to acknowledge and to resolve, what caused past incidents, and how often the first suspect turned out to be right.
 
 It also has light and dark themes, a command menu (Ctrl K), and layouts for phone, tablet and desktop. If your system is set to reduce motion, the animations are off.
 
-|                                                                                                       |                                                                                                        |
-| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| ![An incident with its ranked likely causes and score breakdown](docs/screenshots/incident-dark.webp) | ![A resolved incident with its post-mortem draft and timeline](docs/screenshots/postmortem-light.webp) |
-| ![The overview page in the light theme](docs/screenshots/overview-light.webp)                         | ![The change log, grouped by day](docs/screenshots/changes-light.webp)                                 |
+|                                                                                                                   |                                                                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| ![An incident with its ranked likely causes and score breakdown](docs/screenshots/incident-dark.webp)             | ![The same incident rewound to almost two hours before it broke, when checkout was still working](docs/screenshots/rewind-dark.webp) |
+| ![The service map, showing the four services affected if payments-db fails](docs/screenshots/services-light.webp) | ![The last 30 days, with incidents above the ground and changes below it](docs/screenshots/changes-light.webp)                       |
+| ![A resolved incident with its post-mortem draft and timeline](docs/screenshots/postmortem-light.webp)            | ![The overview page in the light theme](docs/screenshots/overview-light.webp)                                                        |
 
 <img src="docs/screenshots/phone-dark.webp" alt="The overview page on a phone" width="280">
 
@@ -78,9 +82,11 @@ The API tests download a MongoDB program the first time they run. They never tou
 ### Try it
 
 1. Open the checkout incident and compare the suspects. Selecting one lights its path.
-2. Press **Acknowledge**, then **This was the cause** on the first suspect, and resolve the incident.
-3. Read the post-mortem draft it writes.
-4. Press **Send test alert** twice with the same details. The second alert joins the first incident.
+2. Under the tree, drag the handle back or press **Replay** to watch the day before it broke.
+3. Press **Acknowledge**, then **This was the cause** on the first suspect, and resolve the incident.
+4. Read the post-mortem draft it writes.
+5. Press **Send test alert** twice with the same details. The second alert joins the first incident.
+6. Open **Services** and choose payments-db to see what would fail with it.
 
 ## Architecture
 
@@ -164,7 +170,7 @@ Errors always look like this, with `details` when particular fields are wrong:
 
 ## Testing
 
-There are 102 tests: 71 for the server and 31 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
+There are 122 tests: 71 for the server and 51 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
 
 GitHub Actions is set up to run linting, type checks, tests and builds on every push to `main`.
 
@@ -183,13 +189,14 @@ GitHub Actions is set up to run linting, type checks, tests and builds on every 
 
 ### Claude Code
 
-The first version of this project was built with Claude Code, including the code, the tests, the interface and most of this document. The work went in this order: pick the problem, write the ranking rules as tested functions, add the API, then build the interface and check it in a real browser.
+Most of this project was built with Claude Code, including the first version of the code, the tests, the interface and most of this document. It later added the rewind, the service map and the 30-day view. The work went in this order: pick the problem, write the ranking rules as tested functions, add the API, then build the interface and check it in a real browser.
 
 Checking the result found problems that reading the code had not:
 
 - A test meant to prove that two alerts arriving together open only one incident still passed with the protection removed. It was replaced with tests that fail without it.
 - After acknowledging an incident, your name was not remembered for the next form. A test that delays the server's reply reproduced it.
 - `npm install` left out files needed on other operating systems, because of a version overlap between two tools. Pinning one version fixed it.
+- Clicking a mark in the 30-day view went to the right change but did not highlight it, because browsers do not update that kind of link style inside a single-page app. A check in a real browser found it, and a test now covers it.
 
 ### Code0
 

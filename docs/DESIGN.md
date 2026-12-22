@@ -69,6 +69,11 @@ The frontend shows each message next to the field it is about, so the rules live
 
 The page draws the ranking's own evidence: distance is depth, and the lit root is the route from the likely cause to the failure. Animation is used where it explains something. The tree grows outward from the failure, light travels along the route, and the failing service pulses only until someone acknowledges it.
 
+The same picture is used on three pages, so it only has to be learned once. On an incident, the tree can be rewound through the day before. On the Services page, it shows what a failure would reach. On the Changes page, incidents grow above the ground and changes lie below it.
+
+- **The rewind gives more room to the last hours**, because that is where likely causes are. Its curve is the timing score itself, so a change sits as high as the points it earned. The cost is that the timing rule is written twice, on the server and in `dayScale.ts`, and both must change together.
+- **The service map works out its answers in the browser**, from the list the page already has, so choosing a service is instant.
+- **The small marks on both charts are shortcuts for the mouse.** Keyboards and screen readers get the same information from the lists beside them.
 - **Status is never shown by colour alone.** Every colour has a word next to it.
 - **Glass panels appear only over the scene**, with solid colours for browsers or settings that do not allow transparency.
 - **Animations move and fade things** instead of resizing them, which keeps them smooth.
