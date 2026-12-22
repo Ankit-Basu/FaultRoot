@@ -1,0 +1,11 @@
+# Only needed if you do not already have MongoDB running locally.
+services:
+  mongo:
+    image: mongo:8
+    ports:
+      - '127.0.0.1:27017:27017'
+    volumes:
+      - faultroot-data:/data/db
+
+volumes:
+  faultroot-data:
