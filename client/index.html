@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Find the change behind the incident." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>FaultRoot</title>
+    <script>
+      // Runs before the first paint, so a dark theme does not flash light while React loads.
+      const theme = localStorage.getItem('theme');
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
+      if (theme === 'dark' || (theme !== 'light' && systemDark)) {
+        document.documentElement.classList.add('dark');
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

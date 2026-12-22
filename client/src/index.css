@@ -1,0 +1,274 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/anek-latin/wdth.css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design tokens in the tweakcn / shadcn format, so the theme can be opened and edited at
+ * tweakcn.com. It began as tweakcn's "Nature" preset. The last group is this app's own: soil is
+ * the ground that dependencies grow into, marigold marks a likely cause.
+ */
+:root {
+  --background: oklch(0.962 0.012 158);
+  --foreground: oklch(0.255 0.034 165);
+  --card: oklch(0.988 0.006 158);
+  --card-foreground: oklch(0.255 0.034 165);
+  --popover: oklch(0.992 0.004 158);
+  --popover-foreground: oklch(0.255 0.034 165);
+  --primary: oklch(0.365 0.068 165);
+  --primary-foreground: oklch(0.975 0.012 158);
+  --secondary: oklch(0.915 0.026 158);
+  --secondary-foreground: oklch(0.32 0.055 165);
+  --muted: oklch(0.932 0.016 158);
+  --muted-foreground: oklch(0.455 0.03 165);
+  --accent: oklch(0.905 0.032 158);
+  --accent-foreground: oklch(0.3 0.055 165);
+  --destructive: oklch(0.53 0.2 20);
+  --destructive-foreground: oklch(0.985 0.006 20);
+  --border: oklch(0.868 0.022 158);
+  --input: oklch(0.8 0.026 158);
+  --ring: oklch(0.5 0.09 165);
+  --radius: 0.5rem;
+
+  --soil-1: oklch(0.31 0.034 48);
+  --soil-2: oklch(0.268 0.031 46);
+  --soil-3: oklch(0.228 0.027 44);
+  --soil-4: oklch(0.192 0.022 42);
+  --soil-foreground: oklch(0.945 0.018 75);
+  --soil-muted: oklch(0.77 0.03 68);
+  --soil-line: oklch(0.42 0.036 50);
+  --root: oklch(0.8 0.05 76);
+  --marigold: oklch(0.815 0.158 76);
+  --marigold-foreground: oklch(0.26 0.05 62);
+  --leaf: oklch(0.55 0.105 158);
+  --accuracy-surface: var(--primary);
+
+  --sky: oklch(0.9 0.042 205);
+  --glass: oklch(0.995 0.004 158);
+  --glass-fill: 58%;
+  --glass-edge: oklch(1 0 0 / 0.75);
+  --glass-shine: oklch(1 0 0 / 0.9);
+  --glass-shadow: oklch(0.3 0.05 165 / 0.28);
+}
+
+.dark {
+  --background: oklch(0.232 0.022 168);
+  --foreground: oklch(0.94 0.014 158);
+  --card: oklch(0.272 0.024 168);
+  --card-foreground: oklch(0.94 0.014 158);
+  --popover: oklch(0.285 0.025 168);
+  --popover-foreground: oklch(0.94 0.014 158);
+  --primary: oklch(0.835 0.09 158);
+  --primary-foreground: oklch(0.232 0.034 168);
+  --secondary: oklch(0.335 0.03 168);
+  --secondary-foreground: oklch(0.92 0.02 158);
+  --muted: oklch(0.3 0.024 168);
+  --muted-foreground: oklch(0.76 0.025 160);
+  --accent: oklch(0.345 0.034 168);
+  --accent-foreground: oklch(0.94 0.02 158);
+  --destructive: oklch(0.7 0.165 20);
+  --destructive-foreground: oklch(0.2 0.04 20);
+  --border: oklch(0.36 0.026 168);
+  --input: oklch(0.43 0.03 168);
+  --ring: oklch(0.7 0.09 160);
+
+  --soil-1: oklch(0.262 0.028 48);
+  --soil-2: oklch(0.226 0.025 46);
+  --soil-3: oklch(0.194 0.022 44);
+  --soil-4: oklch(0.165 0.018 42);
+  --leaf: oklch(0.72 0.11 158);
+  --accuracy-surface: var(--secondary);
+
+  --sky: oklch(0.19 0.032 225);
+  --glass: oklch(0.32 0.03 175);
+  --glass-fill: 48%;
+  --glass-edge: oklch(1 0 0 / 0.13);
+  --glass-shine: oklch(1 0 0 / 0.2);
+  --glass-shadow: oklch(0 0 0 / 0.5);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-soil-1: var(--soil-1);
+  --color-soil-2: var(--soil-2);
+  --color-soil-3: var(--soil-3);
+  --color-soil-4: var(--soil-4);
+  --color-soil-foreground: var(--soil-foreground);
+  --color-soil-muted: var(--soil-muted);
+  --color-soil-line: var(--soil-line);
+  --color-root: var(--root);
+  --color-marigold: var(--marigold);
+  --color-marigold-foreground: var(--marigold-foreground);
+  --color-leaf: var(--leaf);
+
+  --font-sans: 'Anek Latin Variable', system-ui, sans-serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --animate-fault-pulse: fault-pulse 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  @keyframes fault-pulse {
+    from {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    80%,
+    to {
+      transform: scale(2.7);
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-background font-sans text-base text-foreground antialiased;
+    background-image: linear-gradient(var(--sky), var(--background) 34rem);
+    background-repeat: no-repeat;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  /*
+   * Glass is for things that float over the scene: the header, panels, dialogs and tooltips. Each one
+   * asks the browser to blur what is behind it, so it is never used for items in a list.
+   */
+  .glass {
+    background-color: color-mix(in oklab, var(--glass) var(--glass-fill), transparent);
+    border: 1px solid var(--glass-edge);
+    box-shadow:
+      inset 0 1px 0 var(--glass-shine),
+      0 18px 40px -22px var(--glass-shadow);
+    backdrop-filter: blur(14px) saturate(1.6);
+  }
+  .glass-soil {
+    --glass: var(--soil-4);
+    --glass-fill: 36%;
+    --glass-edge: oklch(1 0 0 / 0.14);
+    --glass-shine: oklch(1 0 0 / 0.2);
+    --glass-shadow: oklch(0 0 0 / 0.65);
+  }
+  /* Forms need a calmer surface than panels do. */
+  .glass-dialog {
+    --glass-fill: 84%;
+  }
+
+  /* A round marker with light falling on it from the upper left. */
+  .orb {
+    background-image: radial-gradient(circle at 32% 24%, oklch(1 0 0 / 0.6), transparent 46%);
+    box-shadow:
+      inset 0 -3px 6px oklch(0 0 0 / 0.22),
+      0 6px 14px -5px oklch(0 0 0 / 0.55);
+  }
+
+  .horizon {
+    background-image: radial-gradient(
+      46rem 100% at 36% 100%,
+      color-mix(in oklab, currentColor 30%, transparent),
+      transparent
+    );
+  }
+
+  .lantern {
+    width: 46rem;
+    height: 46rem;
+    margin: -23rem 0 0 -23rem;
+    background-image: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--marigold) 38%, transparent),
+      color-mix(in oklab, var(--marigold) 12%, transparent) 45%,
+      transparent
+    );
+  }
+}
+
+/* Solid surfaces for people who ask for them, and for browsers that cannot blur. */
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    --glass-fill: 100%;
+    backdrop-filter: none;
+  }
+}
+@supports not (backdrop-filter: blur(1px)) {
+  .glass {
+    --glass-fill: 96%;
+  }
+}
+
+@layer utilities {
+  /* One typeface does every job. Headlines are wide, dense data is slightly narrow. */
+  .type-wide {
+    font-stretch: 118%;
+  }
+  .type-narrow {
+    font-stretch: 88%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/*
+ * Pages cross-fade while the header stays where it is. The name has to be on the glass element
+ * itself: on a parent, it would cut the glass off from the page it is meant to blur.
+ */
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
