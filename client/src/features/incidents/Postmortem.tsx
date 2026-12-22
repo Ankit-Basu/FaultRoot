@@ -45,7 +45,7 @@ export function Postmortem({ incident }: { incident: Incident }) {
       {error && <p className="mt-4 text-destructive">{error.message}</p>}
       {!error && !markdown && <Skeleton className="mt-5 h-72" />}
       {markdown && (
-        <div className="mt-5 max-h-[34rem] space-y-1.5 overflow-auto rounded-2xl border bg-card p-6">
+        <div className="mt-5 space-y-1.5 rounded-2xl border bg-card p-6">
           {markdown.split('\n').map((line, i) => (
             <PreviewLine key={i} line={line} />
           ))}
@@ -60,7 +60,12 @@ function PreviewLine({ line }: { line: string }) {
   if (line.startsWith('# ')) return <h3 className="text-xl font-bold">{line.slice(2)}</h3>;
   if (line.startsWith('## ')) return <h4 className="pt-4 font-bold">{line.slice(3)}</h4>;
   if (line.startsWith('- ')) {
-    return <p className="border-l-2 border-leaf/50 pl-3">{line.slice(2)}</p>;
+    const [label, ...rest] = line.slice(2).split(': ');
+    return (
+      <p className="gap-x-4 sm:grid sm:grid-cols-[11rem_1fr]">
+        <span className="text-muted-foreground">{label}</span> {rest.join(': ')}
+      </p>
+    );
   }
   return line && <p>{line}</p>;
 }

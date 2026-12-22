@@ -1,4 +1,5 @@
 import { useMetrics } from '@/api/queries';
+import { ChangeTypeIcon } from '@/components/ChangeTypeIcon';
 import CountUp from '@/components/react-bits/CountUp';
 import SpotlightCard from '@/components/react-bits/SpotlightCard';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -19,7 +20,7 @@ export function MetricsPanel() {
         Last {metrics.days} days
       </h2>
       <SpotlightCard
-        className="!rounded-lg !p-6 text-primary-foreground dark:text-foreground"
+        className="!rounded-2xl !p-6 text-primary-foreground dark:text-foreground"
         style={
           {
             '--spotlight-card-surface': 'var(--accuracy-surface)',
@@ -65,8 +66,11 @@ export function MetricsPanel() {
           <h3 className="font-semibold">What caused them</h3>
           <dl className="mt-3 space-y-2.5">
             {byType.map(({ type, count }) => (
-              <div key={type} className="grid grid-cols-[9.5rem_1fr_1.5rem] items-center gap-3">
-                <dt className="text-[0.95rem]">{changeTypeLabel[type]}</dt>
+              <div key={type} className="grid grid-cols-[11rem_1fr_1.5rem] items-center gap-3">
+                <dt className="flex items-center gap-2 text-[0.95rem]">
+                  <ChangeTypeIcon type={type} className="size-4 shrink-0" />
+                  {changeTypeLabel[type]}
+                </dt>
                 <dd className="col-start-3 row-start-1 text-right font-semibold tabular-nums">
                   {count}
                 </dd>

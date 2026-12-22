@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import type { Incident } from '@/api/types';
@@ -81,5 +81,28 @@ describe('incident page', () => {
     expect(
       await screen.findByText(/payments broke checkout, if this is the cause\./),
     ).toBeInTheDocument();
+  });
+
+  it('goes back to before the failure, when later changes had not been made yet', async () => {
+    openPage();
+    await openApp('/incidents/inc1');
+    const handle = await screen.findByRole('slider', { name: 'Go back in time' });
+    const map = within(screen.getByRole('region', { name: 'Investigation' }));
+    expect(map.getByText('Failing, 1 recent change')).toBeInTheDocument();
+
+    // An hour and a half before: one change was three hours before, the other nine minutes.
+    fireEvent.change(handle, { target: { value: '0.75' } });
+    expect(handle).toHaveAttribute('aria-valuetext', '1 h 30 min before');
+    expect(map.getByText('Working, 1 recent change')).toBeInTheDocument();
+    expect(map.getByText('No changes yet')).toBeInTheDocument();
+
+    fireEvent.change(handle, { target: { value: '0' } });
+    expect(map.getAllByText('Working')).toHaveLength(2);
+    expect(map.getAllByText('No changes yet')).toHaveLength(1);
+
+    fireEvent.change(handle, { target: { value: '1' } });
+    expect(handle).toHaveAttribute('aria-valuetext', 'It broke');
+    expect(map.getByText('Failing, 1 recent change')).toBeInTheDocument();
+    expect(map.queryByText('No changes yet')).not.toBeInTheDocument();
   });
 });

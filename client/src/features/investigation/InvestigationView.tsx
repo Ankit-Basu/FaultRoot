@@ -4,6 +4,7 @@ import { IncidentVitals } from '@/features/incidents/IncidentVitals';
 import { useElementWidth } from '@/hooks/useElementWidth';
 import { gsap, prefersReducedMotion, useGSAP } from '@/lib/motion';
 import { CauseTrace } from './CauseTrace';
+import { DayBefore } from './DayBefore';
 import { Lantern } from './Lantern';
 import { ServiceNode } from './ServiceNode';
 import { Soil } from './Soil';
@@ -15,6 +16,8 @@ interface Props {
   investigation: Investigation;
   selected: Suspect | undefined;
   onSelect: (suspect: Suspect) => void;
+  /** Adds the chart that takes the tree back through the day before. */
+  showDayBefore?: boolean;
   /** Shown beside the roots, below ground level. */
   children: ReactNode;
 }
@@ -25,7 +28,7 @@ const INTRO_SECONDS = 1.5;
 
 /** The failing service with what it affects growing above it and what could have broken it below. */
 export function InvestigationView(props: Props) {
-  const { incident, investigation, selected, children } = props;
+  const { incident, investigation, selected, onSelect, showDayBefore, children } = props;
   const canvas = useRef<HTMLDivElement>(null);
   const width = useElementWidth(canvas);
   const tree = useMemo(
@@ -39,6 +42,13 @@ export function InvestigationView(props: Props) {
     if (canvas.current && tree) canvas.current.scrollLeft = (tree.width - width!) / 2;
   }, [tree, width]);
 
+  // See DayBefore: null means now, and anything else is a moment before the failure.
+  const [newestChange, setNewestChange] = useState<number | null>(null);
+  const isBefore = newestChange !== null;
+  const suspects = isBefore
+    ? investigation.suspects.filter(({ minutesBefore }) => minutesBefore >= newestChange)
+    : investigation.suspects;
+
   const suspected = tree && tree.nodes.find(({ id }) => id === selected?.change.service.id);
 
   return (
@@ -51,21 +61,41 @@ export function InvestigationView(props: Props) {
         <>
           <div
             aria-hidden
-            className={cn('horizon absolute inset-x-0 top-0 -z-10 h-(--ground)', glowOf(incident))}
+            className={cn(
+              'horizon absolute inset-x-0 top-0 -z-10 h-(--ground) transition-colors duration-500',
+              isBefore ? 'text-leaf' : glowOf(incident),
+            )}
           />
           <Soil groundY={tree.groundY} levelGap={tree.levelGap} levels={levelsBelow(tree.nodes)}>
             {suspected && (
-              <Lantern canvas={canvas} x={suspected.x} y={suspected.y - tree.groundY} />
+              <div className={cn('transition-opacity duration-500', isBefore && 'opacity-0')}>
+                <Lantern canvas={canvas} x={suspected.x} y={suspected.y - tree.groundY} />
+              </div>
             )}
           </Soil>
         </>
       )}
       <div className="mx-auto grid max-w-7xl gap-x-8 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem] lg:grid-rows-[var(--ground)_1fr]">
-        <div
-          ref={canvas}
-          className="min-w-0 overflow-x-auto overflow-y-hidden max-sm:-mx-4 lg:row-span-2"
-        >
-          {tree && <Tree key={incident.id} {...props} tree={tree} />}
+        <div className="min-w-0 lg:row-span-2">
+          <div ref={canvas} className="overflow-x-auto overflow-y-hidden max-sm:-mx-4">
+            {tree && (
+              <Tree
+                key={incident.id}
+                {...props}
+                tree={tree}
+                suspects={suspects}
+                isBefore={isBefore}
+              />
+            )}
+          </div>
+          {showDayBefore && investigation.suspects.length > 0 && (
+            <DayBefore
+              investigation={investigation}
+              selected={selected}
+              onSelect={onSelect}
+              onRewind={setNewestChange}
+            />
+          )}
         </div>
         {tree && (
           <>
@@ -84,7 +114,15 @@ export function InvestigationView(props: Props) {
   );
 }
 
-function Tree({ incident, investigation, selected, onSelect, tree }: Props & { tree: TreeLayout }) {
+interface TreeProps extends Props {
+  tree: TreeLayout;
+  /** The changes made by the moment being shown. */
+  suspects: Suspect[];
+  isBefore: boolean;
+}
+
+function Tree(props: TreeProps) {
+  const { incident, investigation, selected, onSelect, tree, suspects, isBefore } = props;
   const scope = useRef<HTMLDivElement>(null);
   const [isIntroDone, setIsIntroDone] = useState(prefersReducedMotion);
   const { nodes, edges, width, height } = tree;
@@ -98,7 +136,7 @@ function Tree({ incident, investigation, selected, onSelect, tree }: Props & { t
     [investigation],
   );
   const suspectsOf = (serviceId: string) =>
-    investigation.suspects.filter(({ change }) => change.service.id === serviceId);
+    suspects.filter(({ change }) => change.service.id === serviceId);
 
   const idOf = new Map(investigation.coverage.map(({ service }) => [service.name, service.id]));
   const tracedIds = selected?.path.flatMap((name) => idOf.get(name) ?? []) ?? [];
@@ -152,7 +190,7 @@ function Tree({ incident, investigation, selected, onSelect, tree }: Props & { t
             opacity={edge.primary ? 0.85 : 0.45}
           />
         ))}
-        {base && selected && (
+        {base && selected && !isBefore && (
           <CauseTrace
             key={`${selected.change.id}-${width}`}
             path={tree.trace(tracedIds)}
@@ -170,6 +208,7 @@ function Tree({ incident, investigation, selected, onSelect, tree }: Props & { t
               node={node}
               {...details}
               suspects={suspectsOf(node.id)}
+              isBefore={isBefore}
               incident={incident}
               isSelected={selected?.change.service.id === node.id}
               onSelect={onSelect}

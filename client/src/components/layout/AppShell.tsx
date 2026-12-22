@@ -48,7 +48,10 @@ export function AppShell() {
           <Link to="/" viewTransition aria-label="FaultRoot home" className="rounded-md">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="order-last flex w-full gap-1 sm:order-none sm:w-auto">
+          <nav
+            aria-label="Main"
+            className="main-nav relative order-last flex w-full gap-1 sm:order-none sm:w-auto"
+          >
             {PAGES.map(({ to, label }) => (
               <NavLink
                 key={to}
@@ -56,9 +59,9 @@ export function AppShell() {
                 viewTransition
                 className={({ isActive }) =>
                   cn(
-                    'rounded-md px-3 py-1.5 font-medium transition-colors',
+                    'relative rounded-lg px-3 py-1.5 font-medium transition-colors',
                     isActive
-                      ? 'bg-secondary text-secondary-foreground'
+                      ? 'text-secondary-foreground'
                       : 'text-muted-foreground hover:text-foreground',
                   )
                 }

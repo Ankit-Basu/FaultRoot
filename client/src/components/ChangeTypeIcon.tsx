@@ -17,11 +17,7 @@ const ICONS: Record<ChangeType, LucideIcon> = {
 };
 
 /** Decorative: the kind of change is always written next to it. */
-export function ChangeTypeIcon({ type }: { type: ChangeType }) {
+export function ChangeTypeIcon({ type, className }: { type: ChangeType; className?: string }) {
   const Icon = ICONS[type];
-  return (
-    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground">
-      <Icon aria-hidden className="size-5" strokeWidth={1.8} />
-    </span>
-  );
+  return <Icon aria-hidden className={className} strokeWidth={1.9} />;
 }

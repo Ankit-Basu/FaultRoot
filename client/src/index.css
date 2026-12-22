@@ -220,6 +220,28 @@
   }
 }
 
+/* The highlight behind the current page. Where anchors are supported, it slides to the next one. */
+.main-nav [aria-current='page'] {
+  anchor-name: --current-page;
+}
+.main-nav::before {
+  content: '';
+  position: absolute;
+  position-anchor: --current-page;
+  inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--leaf) 26%, transparent);
+  transition: inset 0.35s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+@supports not (anchor-name: --page) {
+  .main-nav::before {
+    display: none;
+  }
+  .main-nav [aria-current='page'] {
+    background: color-mix(in oklab, var(--leaf) 26%, transparent);
+  }
+}
+
 /* Solid surfaces for people who ask for them, and for browsers that cannot blur. */
 @media (prefers-reduced-transparency: reduce) {
   .glass {
@@ -271,4 +293,57 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
+}
+
+/*
+ * The handle that rewinds an incident. A slider's thumb stops half its width short of each end, so
+ * the slider is made that much wider than the chart above it to line up with it.
+ */
+.time-handle {
+  --thumb: 1.5rem;
+  --rail: calc(100% - var(--thumb));
+  appearance: none;
+  display: block;
+  width: calc(100% + var(--thumb));
+  height: var(--thumb);
+  margin-inline: calc(var(--thumb) / -2);
+  background:
+    linear-gradient(var(--root), var(--root)) calc(var(--thumb) / 2) 50% /
+      calc(var(--rail) * var(--position)) 0.25rem no-repeat,
+    linear-gradient(var(--soil-line), var(--soil-line)) 50% 50% / var(--rail) 0.25rem no-repeat;
+  outline: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.time-handle:active {
+  cursor: grabbing;
+}
+/* Browsers drop a rule that names a part they do not have, so these cannot be combined. */
+.time-handle::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid var(--soil-4);
+  border-radius: 50%;
+  background: var(--marigold);
+  box-shadow: 0 0 0 2px var(--marigold);
+}
+.time-handle::-moz-range-thumb {
+  box-sizing: border-box;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 3px solid var(--soil-4);
+  border-radius: 50%;
+  background: var(--marigold);
+  box-shadow: 0 0 0 2px var(--marigold);
+}
+.time-handle:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 2px var(--marigold),
+    0 0 0 6px color-mix(in oklab, var(--marigold) 45%, transparent);
+}
+.time-handle:focus-visible::-moz-range-thumb {
+  box-shadow:
+    0 0 0 2px var(--marigold),
+    0 0 0 6px color-mix(in oklab, var(--marigold) 45%, transparent);
 }

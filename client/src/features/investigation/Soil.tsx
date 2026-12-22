@@ -17,7 +17,7 @@ interface Props {
   levelGap: number;
   /** How many steps down the roots go. */
   levels: number;
-  children: ReactNode;
+  children?: ReactNode;
 }
 
 /** The ground below the failing service, a shade darker for each step away from it. */
@@ -31,7 +31,7 @@ export function Soil({ groundY, levelGap, levels, children }: Props) {
 
   return (
     <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10" style={{ top: groundY }}>
-      <div className="absolute inset-0 overflow-hidden bg-soil-1">
+      <div data-soil className="absolute inset-0 overflow-hidden bg-soil-1">
         {LAYERS.map(({ background, fill }, i) => (
           <div
             key={fill}
@@ -49,6 +49,13 @@ export function Soil({ groundY, levelGap, levels, children }: Props) {
         ))}
         <BuriedThings />
         {children}
+        <svg
+          viewBox="0 0 1200 24"
+          preserveAspectRatio="none"
+          className="absolute inset-x-0 bottom-0 h-6 w-full translate-y-px fill-background"
+        >
+          <path d={EDGES[2]} />
+        </svg>
       </div>
       <div ref={groundLine} className="absolute inset-x-0 -top-px h-[3px] bg-leaf" />
       {Array.from({ length: levels }, (_, i) => (

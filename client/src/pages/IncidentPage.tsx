@@ -92,6 +92,7 @@ function IncidentDetails({ incident, investigation }: DetailsProps) {
         investigation={investigation}
         selected={selected}
         onSelect={select}
+        showDayBefore
       >
         <SuspectList
           investigation={investigation}
@@ -104,11 +105,15 @@ function IncidentDetails({ incident, investigation }: DetailsProps) {
       </InvestigationView>
 
       <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 py-14 sm:px-6 lg:grid-cols-2">
-        <div className="space-y-12">
-          {isResolved && <Postmortem incident={incident} />}
+        {isResolved ? (
+          <Postmortem incident={incident} />
+        ) : (
           <CoverageSummary investigation={investigation} />
+        )}
+        <div className="space-y-12">
+          <Timeline incident={incident} />
+          {isResolved && <CoverageSummary investigation={investigation} />}
         </div>
-        <Timeline incident={incident} />
       </div>
 
       <ResolveDialog

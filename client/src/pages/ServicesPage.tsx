@@ -24,6 +24,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { ServiceDialog } from '@/features/services/ServiceDialog';
+import { ServiceMap } from '@/features/services/ServiceMap';
 
 export function ServicesPage() {
   const services = useServices();
@@ -31,17 +32,22 @@ export function ServicesPage() {
   const [deleting, setDeleting] = useState<Service | null>(null);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 pt-10 pb-16 sm:px-6">
-      <PageHeader
-        title="Services"
-        description="What relies on what. These links decide where to look when something fails."
-      >
-        <Button size="lg" onClick={() => setEditing('new')}>
-          Add a service
-        </Button>
-      </PageHeader>
+    <>
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
+        <PageHeader
+          title="Services"
+          description="What relies on what. Choose a service to see what happens if it fails."
+        >
+          <Button size="lg" onClick={() => setEditing('new')}>
+            Add a service
+          </Button>
+        </PageHeader>
+      </div>
 
-      <div className="mt-8">
+      {services.data && services.data.length > 0 && (
+        <ServiceMap services={services.data} onEdit={setEditing} />
+      )}
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         {services.error && (
           <ErrorState error={services.error} onRetry={() => void services.refetch()} />
         )}
@@ -62,7 +68,7 @@ export function ServicesPage() {
         onClose={() => setEditing(null)}
       />
       <DeleteDialog service={deleting} onClose={() => setDeleting(null)} />
-    </div>
+    </>
   );
 }
 
@@ -78,23 +84,15 @@ function ServiceTable({ services, onEdit, onDelete }: TableProps) {
   const dependentsOf = (id: string) =>
     services.filter(({ dependsOn }) => dependsOn.includes(id)).map((service) => service.id);
 
-  // Pointing at a service lights up what it relies on (marigold) and what relies on it (green).
-  const [pointedAt, setPointedAt] = useState<Service | null>(null);
-  const highlight = (service: Service) => {
-    if (pointedAt?.dependsOn.includes(service.id)) return 'bg-marigold/15 hover:bg-marigold/15';
-    if (pointedAt && service.dependsOn.includes(pointedAt.id)) return 'bg-leaf/15 hover:bg-leaf/15';
-    return '';
-  };
-
   return (
     <div className="overflow-hidden rounded-2xl border bg-card/60 px-2">
-      <Table className="text-base" onPointerLeave={() => setPointedAt(null)}>
+      <Table className="text-base">
         <TableHeader>
           <TableRow>
             <TableHead>Service</TableHead>
             <TableHead>Team</TableHead>
-            <TableHead>Relies on</TableHead>
-            <TableHead>Relied on by</TableHead>
+            <TableHead className="max-md:hidden">Relies on</TableHead>
+            <TableHead className="max-md:hidden">Relied on by</TableHead>
             <TableHead>
               <span className="sr-only">Actions</span>
             </TableHead>
@@ -102,17 +100,13 @@ function ServiceTable({ services, onEdit, onDelete }: TableProps) {
         </TableHeader>
         <TableBody>
           {services.map((service) => (
-            <TableRow
-              key={service.id}
-              className={highlight(service)}
-              onPointerEnter={() => setPointedAt(service)}
-            >
+            <TableRow key={service.id}>
               <TableCell className="py-3 font-semibold">{service.name}</TableCell>
               <TableCell>{service.owner}</TableCell>
-              <TableCell className="whitespace-normal">
+              <TableCell className="whitespace-normal max-md:hidden">
                 {listNames(service.dependsOn) || <Nothing />}
               </TableCell>
-              <TableCell className="whitespace-normal">
+              <TableCell className="whitespace-normal max-md:hidden">
                 {listNames(dependentsOf(service.id)) || <Nothing />}
               </TableCell>
               <TableCell className="text-right">

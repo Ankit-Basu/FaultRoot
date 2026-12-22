@@ -1,3 +1,4 @@
+import { BellRingIcon, CheckIcon, MessageSquareIcon, UserCheckIcon } from 'lucide-react';
 import { useRef, type FormEvent } from 'react';
 import { useAddNote } from '@/api/queries';
 import type { Incident, TimelineEntry } from '@/api/types';
@@ -9,12 +10,12 @@ import { useActor } from '@/hooks/useActor';
 import { formatDateTime } from '@/lib/format';
 import { cn } from 'cn';
 
-const DOTS: Record<TimelineEntry['kind'], string> = {
-  opened: 'bg-destructive',
-  acknowledged: 'bg-marigold',
-  note: 'bg-muted-foreground',
-  resolved: 'bg-leaf',
-};
+const MARKS = {
+  opened: { Icon: BellRingIcon, className: 'bg-destructive text-destructive-foreground' },
+  acknowledged: { Icon: UserCheckIcon, className: 'bg-marigold text-marigold-foreground' },
+  note: { Icon: MessageSquareIcon, className: 'bg-secondary text-secondary-foreground' },
+  resolved: { Icon: CheckIcon, className: 'bg-primary text-primary-foreground' },
+} satisfies Record<TimelineEntry['kind'], object>;
 
 export function Timeline({ incident }: { incident: Incident }) {
   return (
@@ -24,26 +25,36 @@ export function Timeline({ incident }: { incident: Incident }) {
       </h2>
       <ol className="mt-5">
         {incident.timeline.map((entry, i) => (
-          <li key={`${entry.at}-${i}`} className="relative flex gap-4 pb-6 last:pb-0">
-            {i < incident.timeline.length - 1 && (
-              <span aria-hidden className="absolute top-4 bottom-0 left-[5px] w-0.5 bg-border" />
-            )}
-            <span
-              aria-hidden
-              className={cn('relative mt-1.5 size-3 shrink-0 rounded-full', DOTS[entry.kind])}
-            />
-            <div className="min-w-0">
-              <p className="break-words whitespace-pre-line">{entry.message}</p>
-              <p className="text-sm text-muted-foreground">
-                {entry.actor === 'alert' ? 'From an alert' : entry.actor},{' '}
-                <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
-              </p>
-            </div>
-          </li>
+          <TimelineItem key={`${entry.at}-${i}`} entry={entry} />
         ))}
       </ol>
       {incident.status !== 'resolved' && <NoteForm incidentId={incident.id} />}
     </section>
+  );
+}
+
+function TimelineItem({ entry }: { entry: TimelineEntry }) {
+  const { Icon, className } = MARKS[entry.kind];
+  return (
+    <li className="group relative flex gap-4 pb-6 last:pb-0">
+      <span
+        aria-hidden
+        className="absolute top-9 bottom-0 left-[1.05rem] w-0.5 bg-border group-last:hidden"
+      />
+      <span
+        aria-hidden
+        className={cn('grid size-9 shrink-0 place-items-center rounded-full', className)}
+      >
+        <Icon className="size-4.5" strokeWidth={1.9} />
+      </span>
+      <div className="min-w-0 pt-0.5">
+        <p className="break-words whitespace-pre-line">{entry.message}</p>
+        <p className="text-sm text-muted-foreground">
+          {entry.actor === 'alert' ? 'From an alert' : entry.actor},{' '}
+          <time dateTime={entry.at}>{formatDateTime(entry.at)}</time>
+        </p>
+      </div>
+    </li>
   );
 }
 

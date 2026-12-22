@@ -21,7 +21,7 @@ export function Lantern({ canvas, x, y }: Props) {
 
   useEffect(() => {
     const [glow, box] = [light.current, canvas.current];
-    const ground = glow?.parentElement;
+    const ground = glow?.closest('[data-soil]');
     const scene = box?.closest('section');
     if (!glow || !box || !ground || !scene) return;
 

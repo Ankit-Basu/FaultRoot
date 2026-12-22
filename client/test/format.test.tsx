@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatBefore, formatClock, formatMinutes } from '@/lib/format';
+import { formatBefore, formatClock, formatMinutes, listOf } from '@/lib/format';
 
 describe('formatClock', () => {
   it.each([
@@ -42,5 +42,13 @@ describe('formatBefore', () => {
 
   it('avoids "0 min before"', () => {
     expect(formatBefore(0.3)).toBe('just before');
+  });
+});
+
+describe('listOf', () => {
+  it('joins names the way a sentence would', () => {
+    expect(listOf(['a'])).toBe('a');
+    expect(listOf(['a', 'b'])).toBe('a and b');
+    expect(listOf(['a', 'b', 'c'], 'or')).toBe('a, b or c');
   });
 });
