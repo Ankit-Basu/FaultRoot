@@ -44,7 +44,7 @@ async function prepareDatabase(reset: boolean) {
   if (counts.some((count) => count > 0) && !reset) {
     throw new Error(
       `"${mongoose.connection.name}" already has data. ` +
-        'To delete it and start again, run: npm run seed -- --reset',
+        'To delete it and start again, run: npm run seed:reset',
     );
   }
   await Promise.all([

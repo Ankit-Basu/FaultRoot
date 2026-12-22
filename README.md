@@ -61,7 +61,7 @@ npm run dev
 
 Then open <http://localhost:5173>. The API runs on port 4000.
 
-`npm run seed` fills an empty database with a demo online shop: 12 services, a history of changes, and two incidents in progress. It stops if the database already has data. `npm run seed -- --reset` **deletes everything in that database** and starts again.
+`npm run seed` fills an empty database with a demo online shop: 12 services, a history of changes, and two incidents in progress. It stops if the database already has data. `npm run seed:reset` **deletes everything in that database** and starts again.
 
 No API keys are needed. To change the port or the database address, copy `server/.env.example` to `server/.env` and edit it.
 
