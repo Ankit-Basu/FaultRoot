@@ -193,18 +193,30 @@ Checking the result found problems that reading the code had not:
 
 ### Code0
 
-<!--
-  TO DO BEFORE SUBMITTING: this section is not filled in, because it must describe work you did
-  yourself. Replace everything below, including this comment. Keep 3 to 5 activities.
--->
+<!-- TO DO BEFORE SUBMITTING: fill in every line marked "To be added", and add a third task. -->
 
-> **Not filled in yet.** This section will describe 3 to 5 tasks done with the Code0 extension.
+**1. Understanding how duplicate alerts are handled**
 
-| #   | Task | How Code0 helped | What I checked myself | Outcome |
-| --- | ---- | ---------------- | --------------------- | ------- |
-| 1   |      |                  |                       |         |
-| 2   |      |                  |                       |         |
-| 3   |      |                  |                       |         |
+- **Task:** I asked Code0 to trace what happens when the same alert arrives twice, from the route to the database, and what happens if both arrive at the same moment.
+- **How it helped:** It followed the request through each file and explained how the unique index and the retry work together. It also found a bug nobody had asked about. The server started without waiting for its database indexes, so if the unique index could not be built, duplicate incidents were possible and no error was shown.
+- **Checked with Claude Code:** All 14 file and line references tested were correct. The bug was real: on a test database where the index could not be built, 20 identical alerts opened 5 incidents instead of 1.
+- **What I checked myself:** I ran a startup check, a script written with Claude Code, before the fix. The server started normally on a database where the unique index could not be built, and 20 identical alerts opened 5 incidents.
+- **Outcome:** A clear picture of the alert route, and a real bug to fix in task 2.
+
+![Code0 tracing an alert from the route to the database, naming each file and line](docs/screenshots/code0/trace.png)
+
+![Code0 explaining the race between two alerts, then warning that the server does not wait for the index](docs/screenshots/code0/caveats.png)
+
+**2. Fixing the bug it found**
+
+- **Task:** I asked Code0 to make the server wait for its indexes and stop with a clear error if one cannot be built, with a plan first and a failing test before the fix.
+- **How it helped:** It checked how Mongoose behaves when an index fails to build, then proposed a small change with two tests. It explained why it chose `createIndexes()` over `init()`, which keeps its first result and cannot be run again.
+- **What I checked myself:** To be added.
+- **Outcome:** To be added.
+
+![Code0's plan for the fix, with the tests first](docs/screenshots/code0/plan.png)
+
+**3. To be added**
 
 ## Licence
 
