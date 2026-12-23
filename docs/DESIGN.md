@@ -44,6 +44,8 @@ A failing service can send the same alert every minute. An alert's identity is i
 
 Two alerts can arrive at the same moment, and both can find nothing to join. Checking first in code cannot prevent this. The database does, with a unique index that covers only active incidents (`models/incident.ts`). One insert wins, and the other fails, tries again and joins it. Because resolved incidents are outside the index, the same problem can open a new incident later.
 
+This only works if the index exists, so the server builds every index before it accepts requests (`database.ts`). If one cannot be built, it stops and says why, instead of running without the protection.
+
 Acknowledging and resolving use the same idea: one database operation checks the status and changes it, so two people cannot both resolve an incident.
 
 ## Keeping the record accurate

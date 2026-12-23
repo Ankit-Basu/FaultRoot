@@ -170,7 +170,7 @@ Errors always look like this, with `details` when particular fields are wrong:
 
 ## Testing
 
-There are 122 tests: 71 for the server and 51 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
+There are 124 tests: 73 for the server and 51 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
 
 GitHub Actions is set up to run linting, type checks, tests and builds on every push to `main`.
 
@@ -200,30 +200,48 @@ Checking the result found problems that reading the code had not:
 
 ### Code0
 
-<!-- TO DO BEFORE SUBMITTING: fill in every line marked "To be added", and add a third task. -->
-
 **1. Understanding how duplicate alerts are handled**
 
 - **Task:** I asked Code0 to trace what happens when the same alert arrives twice, from the route to the database, and what happens if both arrive at the same moment.
 - **How it helped:** It followed the request through each file and explained how the unique index and the retry work together. It also found a bug nobody had asked about. The server started without waiting for its database indexes, so if the unique index could not be built, duplicate incidents were possible and no error was shown.
 - **Checked with Claude Code:** All 14 file and line references tested were correct. The bug was real: on a test database where the index could not be built, 20 identical alerts opened 5 incidents instead of 1.
 - **What I checked myself:** I ran a startup check, a script written with Claude Code, before the fix. The server started normally on a database where the unique index could not be built, and 20 identical alerts opened 5 incidents.
-- **Outcome:** A clear picture of the alert route, and a real bug to fix in task 2.
+- **Outcome:** A clear picture of the alert route, and a real bug to fix in tasks 2 and 3.
 
 ![Code0 tracing an alert from the route to the database, naming each file and line](docs/screenshots/code0/trace.png)
 
 ![Code0 explaining the race between two alerts, then warning that the server does not wait for the index](docs/screenshots/code0/caveats.png)
 
-**2. Fixing the bug it found**
+**2. Planning the fix**
 
-- **Task:** I asked Code0 to make the server wait for its indexes and stop with a clear error if one cannot be built, with a plan first and a failing test before the fix.
-- **How it helped:** It checked how Mongoose behaves when an index fails to build, then proposed a small change with two tests. It explained why it chose `createIndexes()` over `init()`, which keeps its first result and cannot be run again.
-- **What I checked myself:** To be added.
-- **Outcome:** To be added.
+- **Task:** I asked Code0 to make the server wait for its indexes and stop with a clear error if one cannot be built. I asked for a plan first, a failing test before the fix, and a small change.
+- **How it helped:** It checked how Mongoose behaves when an index fails to build, then planned a change to three files. It explained why it chose `createIndexes()` over `init()`, which keeps its first result and cannot be run again. It also listed the risks and what the plan would not cover.
+- **Checked with Claude Code:** What it said about Mongoose is true for the version used here.
+- **What I did myself:** I approved the plan and had it built on a separate branch, so `main` did not change until the code had been checked.
+- **Outcome:** A plan with two tests, one new function and one new step at startup.
 
 ![Code0's plan for the fix, with the tests first](docs/screenshots/code0/plan.png)
 
-**3. To be added**
+**3. Writing the tests and the fix**
+
+- **Task:** I had Code0 carry out the approved plan.
+- **How it helped:** Its Test Writer agent drafted two tests. Code0 ran them, saw them fail, wrote `server/src/database.ts`, and added the step to `server/src/index.ts`. It then ran the tests, type checks and linter, and said clearly that it had not been able to try a real startup.
+- **What it got wrong:** It ended by saying that the seed script does not wait for indexes. It does, at line 55 of `server/src/seed/run.ts`.
+- **Checked with Claude Code:** The first failure proved little, because the file being tested did not exist yet. So the fix was switched off in a copy of the project, and both tests failed as they should. On a clean database, 20 identical alerts sent at once opened 1 incident.
+- **What I checked myself:** I covered the part Code0 could not, by running the startup check from task 1 again. This time the server refused to start and said why. I also ran the server tests with the fix in place, and all 73 passed.
+- **Outcome:** The bug is fixed, and two new tests protect the fix.
+
+The startup check, before and after:
+
+```text
+Before: The API started anyway. 20 identical alerts opened 5 incident(s). It should be 1.
+After:  Could not build the database indexes, so the API was not started.
+        The API refused to start (exit code 1).
+```
+
+![Code0 adding the new step to the server's startup file](docs/screenshots/code0/fix.png)
+
+![Code0's summary of what changed, with all 73 server tests passing](docs/screenshots/code0/result.png)
 
 ## Licence
 
