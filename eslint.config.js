@@ -16,7 +16,7 @@ export default tseslint.config(
   },
   { files: ['server/**/*.ts'], languageOptions: { globals: globals.node } },
   {
-    files: ['client/**/*.{ts,tsx}'],
+    files: ['client/**/*.{ts,tsx}', 'client/public/*.js'],
     languageOptions: { globals: globals.browser },
     ...reactHooks.configs.flat['recommended-latest'],
   },

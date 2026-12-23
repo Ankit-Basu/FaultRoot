@@ -1,0 +1,26 @@
+# Runs a public demo on Render: one server for both the API and the frontend.
+# Reference: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: faultroot
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: checksPass
+    buildCommand: npm ci --include=dev && npm run build
+    # Demo dates are relative to now, so the data is DELETED and loaded again on every start.
+    startCommand: cd server && node dist/seed/run.js --reset && node dist/index.js
+    healthCheckPath: /api/health
+    envVars:
+      # Render asks for this once, so it never needs to be in the repository.
+      - key: MONGODB_URI
+        sync: false
+      - key: DEMO_MODE
+        value: 'true'
+      - key: TRUSTED_PROXIES
+        value: '1'
+      - key: NODE_VERSION
+        value: '22'
+      # The tests use this package's copy of MongoDB. The build does not need it.
+      - key: MONGOMS_DISABLE_POSTINSTALL
+        value: '1'

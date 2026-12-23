@@ -44,6 +44,14 @@ export function AppShell() {
         >
           Skip to content
         </a>
+        {import.meta.env.DEMO_MODE === 'true' && (
+          <aside
+            aria-label="About this demo"
+            className="px-4 pt-2 text-center text-sm text-muted-foreground"
+          >
+            This is a public demo with made-up data. Others can see what you add, until it resets.
+          </aside>
+        )}
         <header className="site-header glass z-40 mx-2 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl px-3 py-2.5 sm:sticky sm:top-3 sm:mx-3 sm:gap-x-8 xl:mx-auto xl:w-full xl:max-w-[78.5rem]">
           <Link to="/" viewTransition aria-label="FaultRoot home" className="rounded-md">
             <Logo />

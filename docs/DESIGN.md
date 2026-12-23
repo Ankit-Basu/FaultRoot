@@ -64,6 +64,7 @@ Every request is checked with Zod before anything else runs. Addresses with unex
 | 404    | The thing asked for does not exist                                     |
 | 409    | It clashes with the current state, such as resolving an incident twice |
 | 422    | It is well formed but refers to something that cannot be used          |
+| 429    | One visitor made too many changes in a minute (public demo only)       |
 
 The frontend shows each message next to the field it is about, so the rules live in one place, on the server.
 
@@ -79,6 +80,15 @@ The same picture is used on three pages, so it only has to be learned once. On a
 - **Status is never shown by colour alone.** Every colour has a word next to it.
 - **Glass panels appear only over the scene**, with solid colours for browsers or settings that do not allow transparency.
 - **Animations move and fade things** instead of resizing them, which keeps them smooth.
+
+## Running it online
+
+One Express server answers the API and serves the built frontend, so there is one address, one thing to deploy, and no cross-site requests. The cost is that both parts restart together, which is fine at this size.
+
+- **The public demo reloads its data on every start.** The demo is only interesting when an incident looks recent, and a free server restarts often because it sleeps when idle. Visitors' additions are lost, and the notice on each page says so.
+- **Only writes are limited**, to 30 a minute for each visitor. Reading is what the page does by itself every 10 seconds.
+- **The number of proxies in front is a setting.** Trusting too many would let someone forge an address and avoid the limit.
+- **The theme script is a separate file**, so the security rules can refuse every script written inside a page.
 
 ## A note on `tsx`
 

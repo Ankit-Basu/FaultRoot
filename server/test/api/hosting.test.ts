@@ -1,0 +1,80 @@
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { createApp } from '../../src/app.js';
+import { useTestDatabase } from './helpers.js';
+
+useTestDatabase();
+
+const clientOrigin = 'http://localhost:5173';
+
+describe('serving the built frontend', () => {
+  let clientFolder: string;
+  let site: ReturnType<typeof request>;
+
+  beforeAll(async () => {
+    clientFolder = await mkdtemp(join(tmpdir(), 'faultroot-client-'));
+    await mkdir(join(clientFolder, 'assets'));
+    await writeFile(join(clientFolder, 'index.html'), '<title>FaultRoot</title>');
+    await writeFile(join(clientFolder, 'assets', 'index-abc123.js'), 'let built;'.repeat(500));
+    site = request(createApp({ clientOrigin, clientFolder }));
+  });
+  afterAll(() => rm(clientFolder, { recursive: true }));
+
+  it.each(['/', '/services', '/incidents/64b0c0ffee0c0ffee0c0ffee'])(
+    'answers %s with the page',
+    async (path) => {
+      const response = await site.get(path);
+      expect(response.status).toBe(200);
+      expect(response.text).toContain('<title>FaultRoot</title>');
+    },
+  );
+
+  it('lets browsers keep built files, whose names change with their content', async () => {
+    const response = await site.get('/assets/index-abc123.js');
+    expect(response.text).toContain('let built;');
+    expect(response.headers['cache-control']).toContain('immutable');
+  });
+
+  it('sends files compressed', async () => {
+    const response = await site.get('/assets/index-abc123.js').set('Accept-Encoding', 'gzip');
+    expect(response.headers['content-encoding']).toBe('gzip');
+  });
+
+  it.each(['/assets/index-old.js', '/api/nothing'])(
+    'answers %s with an error, not the page',
+    async (path) => {
+      const response = await site.get(path);
+      expect(response.status).toBe(404);
+      expect(response.body.error.code).toBe('NOT_FOUND');
+    },
+  );
+});
+
+describe('limiting writes on a public demo', () => {
+  const write = (app: ReturnType<typeof createApp>, visitor: string) =>
+    request(app).post('/api/changes').set('X-Forwarded-For', visitor).send({});
+
+  it('refuses more writes than allowed, but never reads', async () => {
+    const app = createApp({ clientOrigin, writesPerMinute: 2 });
+    expect((await write(app, '')).status).toBe(400);
+    expect((await write(app, '')).status).toBe(400);
+
+    const refused = await write(app, '');
+    expect(refused.status).toBe(429);
+    expect(refused.body.error).toEqual({
+      code: 'TOO_MANY_REQUESTS',
+      message: 'That is a lot of changes in one minute. Wait a moment, then try again.',
+    });
+    expect((await request(app).get('/api/services')).status).toBe(200);
+  });
+
+  it('counts each visitor behind the proxy separately, and ignores a forged address', async () => {
+    const app = createApp({ clientOrigin, writesPerMinute: 1, trustedProxies: 1 });
+    expect((await write(app, '203.0.113.1')).status).toBe(400);
+    expect((await write(app, '203.0.113.2')).status).toBe(400);
+    expect((await write(app, '198.51.100.9, 203.0.113.1')).status).toBe(429);
+  });
+});

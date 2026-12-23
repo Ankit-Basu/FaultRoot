@@ -76,8 +76,19 @@ No API keys are needed. To change the port or the database address, copy `server
 | `npm run lint`      | Checks code rules and formatting              |
 | `npm run typecheck` | Checks types                                  |
 | `npm run build`     | Builds both parts into `dist` folders         |
+| `npm start`         | Runs the built app on port 4000               |
 
 The API tests download a MongoDB program the first time they run. They never touch your own database.
+
+### Put it online
+
+After `npm run build`, one Express server runs everything: it answers `/api` and serves the built frontend. [render.yaml](render.yaml) sets this up as a free web service on [Render](https://render.com), with the data in a free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster:
+
+1. Create a cluster in Atlas and a database user that can read and write only the `faultroot` database.
+2. In Render, choose **New**, then **Blueprint**, and pick this repository. Paste the connection string when it asks for `MONGODB_URI`, with `/faultroot` as the database name.
+3. In Atlas, allow the outbound addresses that Render lists for the service.
+
+This setup is a **public demo**. It deletes everything in that database and loads the demo data again each time the server starts, because the demo's dates are relative to now. It also sets `DEMO_MODE`, which limits each visitor to 30 changes a minute and shows a notice on every page. Free services sleep after 15 quiet minutes, so the first visit after that can take about a minute.
 
 ### Try it
 
@@ -170,20 +181,19 @@ Errors always look like this, with `details` when particular fields are wrong:
 
 ## Testing
 
-There are 124 tests: 73 for the server and 51 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
+There are 135 tests: 82 for the server and 53 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
 
 GitHub Actions is set up to run linting, type checks, tests and builds on every push to `main`.
 
 ## Known limitations
 
-- **There is no sign-in.** Anyone who can reach the API can use it, and names are typed in by hand. Do not put it on the public internet as it is.
+- **There is no sign-in.** Anyone who can reach the API can use it, and names are typed in by hand. The public demo setup limits how often each visitor can write, but it does not keep anyone out, so do not use it for real incidents.
 - **The scoring weights are a starting judgement, not learned from data.** The demo's "first suspect was right" figure comes from made-up incidents, so it shows how the measure works, not how accurate the ranking is.
 - **It only knows about changes that are reported to it.** It does not read logs or metrics, and a cause that is not a change, such as a traffic spike, will not appear.
 - **An alert that returns after its incident is resolved opens a new incident.** The two are not linked.
 - **Alerts with different titles open separate incidents**, even if they have the same cause.
 - **Lists show the newest 100 entries.** There are no further pages yet.
 - **Incidents refresh every 10 seconds, not instantly.** The list of suspects refreshes only when you come back to the page or change something, so a change reported late may not show up straight away.
-- **There is no hosted version.** `npm run build` produces the files, but serving them together needs a web server that passes `/api` to Express.
 
 ## AI development experience
 

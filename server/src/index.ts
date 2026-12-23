@@ -1,10 +1,12 @@
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { buildIndexes } from './database.js';
 
 try {
-  await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 5_000 });
+  await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
 } catch (error) {
   console.error('Could not connect to MongoDB. Is it running, and is MONGODB_URI correct?');
   console.error(error instanceof Error ? error.message : error);
@@ -21,13 +23,20 @@ try {
   process.exit(1);
 }
 
-const app = createApp({ clientOrigin: config.CLIENT_ORIGIN });
+// During development Vite serves the frontend instead, so there may be no build here.
+const clientFolder = fileURLToPath(new URL('../../client/dist', import.meta.url));
+const app = createApp({
+  clientOrigin: config.CLIENT_ORIGIN,
+  trustedProxies: config.TRUSTED_PROXIES,
+  ...(existsSync(clientFolder) && { clientFolder }),
+  ...(config.DEMO_MODE && { writesPerMinute: 30 }),
+});
 const server = app.listen(config.PORT, (error) => {
   if (error) {
     console.error(`Could not start on port ${config.PORT}: ${error.message}`);
     process.exit(1);
   }
-  console.log(`FaultRoot API listening on http://localhost:${config.PORT}`);
+  console.log(`FaultRoot is listening on http://localhost:${config.PORT}`);
 });
 
 /** Lets requests in progress finish before the process exits. */

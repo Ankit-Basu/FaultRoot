@@ -6,14 +6,7 @@
     <meta name="description" content="Find the change behind the incident." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>FaultRoot</title>
-    <script>
-      // Runs before the first paint, so a dark theme does not flash light while React loads.
-      const theme = localStorage.getItem('theme');
-      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches;
-      if (theme === 'dark' || (theme !== 'light' && systemDark)) {
-        document.documentElement.classList.add('dark');
-      }
-    </script>
+    <script src="/theme.js"></script>
   </head>
   <body>
     <div id="root"></div>

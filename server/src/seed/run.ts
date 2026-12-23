@@ -18,7 +18,7 @@ const minutesFrom = (date: Date, minutes: number) => new Date(date.getTime() + m
 const minutesAgo = (minutes: number) => minutesFrom(new Date(), -minutes);
 
 try {
-  await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 5_000 });
+  await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
   await prepareDatabase(process.argv.includes('--reset'));
   const ids = await seedServices();
   for (const past of pastIncidents) await seedPastIncident(past, ids);
