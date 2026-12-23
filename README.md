@@ -38,7 +38,14 @@ It also has light and dark themes, a command menu (Ctrl K), and layouts for phon
 | ![The service map, showing the four services affected if payments-db fails](docs/screenshots/services-light.webp) | ![The last 30 days, with incidents above the ground and changes below it](docs/screenshots/changes-light.webp)                       |
 | ![A resolved incident with its post-mortem draft and timeline](docs/screenshots/postmortem-light.webp)            | ![The overview page in the light theme](docs/screenshots/overview-light.webp)                                                        |
 
-<img src="docs/screenshots/phone-dark.webp" alt="The overview page on a phone" width="280">
+The same pages on a phone:
+
+<p>
+  <img src="docs/screenshots/phone-dark.webp" alt="The overview page on a phone" width="24%">
+  <img src="docs/screenshots/phone-causes-dark.webp" alt="An incident's ranked likely causes on a phone" width="24%">
+  <img src="docs/screenshots/phone-services-dark.webp" alt="The service map on a phone, showing what fails with payments-db" width="24%">
+  <img src="docs/screenshots/phone-changes-dark.webp" alt="The last 30 days of incidents and changes on a phone" width="24%">
+</p>
 
 ## Technologies
 
