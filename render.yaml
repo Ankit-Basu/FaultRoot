@@ -15,6 +15,10 @@ services:
       # Render asks for this once, so it never needs to be in the repository.
       - key: MONGODB_URI
         sync: false
+      # A GitHub token with no permissions. Without one, GitHub limits requests by address, and
+      # Render's addresses are shared with other apps.
+      - key: GITHUB_TOKEN
+        sync: false
       - key: DEMO_MODE
         value: 'true'
       # Render sits behind Cloudflare, which puts each visitor's own address in this header.

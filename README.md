@@ -103,6 +103,7 @@ After `npm run build`, one Express server runs everything: it answers `/api` and
 1. Create a cluster in Atlas and a database user that can read and write only the `faultroot` database.
 2. In Render, choose **New**, then **Blueprint**, and pick this repository. Paste the connection string when it asks for `MONGODB_URI`, with `/faultroot` as the database name.
 3. In Atlas, allow the outbound addresses that Render lists for the service.
+4. For the commits, create a [fine-grained GitHub token](https://github.com/settings/personal-access-tokens/new) with no permissions, and add it to the service as `GITHUB_TOKEN`. GitHub counts requests without a token by address, and Render's addresses are shared, so the 60 an hour may already be used up.
 
 This setup is a **public demo**. It deletes everything in that database and loads the demo data again each time the server starts, because the demo's dates are relative to now. It also sets `DEMO_MODE`, which limits each visitor to 30 changes a minute and stops them from choosing the repositories and addresses that the server contacts. Free services sleep after 15 quiet minutes, so the first visit after that can take about a minute.
 
