@@ -270,7 +270,7 @@ Checking the result found problems that reading the code had not:
 
 - **Task:** I had Code0 carry out the approved plan.
 - **How it helped:** Its Test Writer agent drafted two tests. Code0 ran them, saw them fail, wrote `server/src/database.ts`, and added the step to `server/src/index.ts`. It then ran the tests, type checks and linter, and said clearly that it had not been able to try a real startup.
-- **What it got wrong:** It ended by saying that the seed script does not wait for indexes. It does, at line 55 of `server/src/seed/run.ts`.
+- **What it got wrong:** It ended by saying that the seed script does not wait for indexes. It does, in `prepareDatabase` in `server/src/seed/run.ts`.
 - **Checked with Claude Code:** The first failure proved little, because the file being tested did not exist yet. So the fix was switched off in a copy of the project, and both tests failed as they should. On a clean database, 20 identical alerts sent at once opened 1 incident.
 - **What I checked myself:** I covered the part Code0 could not, by running the startup check from task 1 again. This time the server refused to start and said why. I also ran the server tests with the fix in place, and all 73 passed.
 - **Outcome:** The bug is fixed, and two new tests protect the fix.
