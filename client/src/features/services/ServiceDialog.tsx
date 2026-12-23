@@ -13,6 +13,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useFetchCommits } from '@/features/changes/useFetchCommits';
+import { isPublicDemo } from '@/lib/demo';
 
 interface Props {
   /** The service to edit, "new" to add one, or null when closed. */
@@ -45,6 +47,7 @@ interface FormProps {
 
 function ServiceForm({ service, services, onDone }: FormProps) {
   const save = useSaveService(service?.id);
+  const fetchCommits = useFetchCommits();
   const errors = fieldErrors(save.error);
   const others = services.filter(({ id }) => id !== service?.id);
 
@@ -56,10 +59,17 @@ function ServiceForm({ service, services, onDone }: FormProps) {
         name: String(form.get('name')).trim(),
         owner: String(form.get('owner')).trim(),
         dependsOn: form.getAll('dependsOn').map(String),
+        ...(!isPublicDemo() && {
+          repository: String(form.get('repository')).trim() || null,
+          address: String(form.get('address')).trim() || null,
+        }),
       },
       {
         onSuccess: (saved) => {
           toast.success(service ? `${saved.name} saved` : `${saved.name} added`);
+          if (saved.repository && saved.repository !== service?.repository) {
+            fetchCommits.mutate(saved.name);
+          }
           onDone();
         },
       },
@@ -88,6 +98,39 @@ function ServiceForm({ service, services, onDone }: FormProps) {
           <Input name="owner" placeholder="Payments" defaultValue={service?.owner} {...control} />
         )}
       </Field>
+      {!isPublicDemo() && (
+        <>
+          <Field
+            label="GitHub repository"
+            hint="Optional. Its commits are recorded as deploys."
+            error={errors.repository}
+          >
+            {(control) => (
+              <Input
+                name="repository"
+                placeholder="owner/name"
+                defaultValue={service?.repository ?? ''}
+                {...control}
+              />
+            )}
+          </Field>
+          <Field
+            label="Address to check"
+            hint="Optional. An incident opens when it stops answering."
+            error={errors.address}
+          >
+            {(control) => (
+              <Input
+                name="address"
+                inputMode="url"
+                placeholder="https://example.com"
+                defaultValue={service?.address ?? ''}
+                {...control}
+              />
+            )}
+          </Field>
+        </>
+      )}
       {others.length > 0 && (
         <fieldset>
           <legend className="text-sm font-medium">Relies on</legend>

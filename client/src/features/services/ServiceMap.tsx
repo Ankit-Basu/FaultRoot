@@ -38,9 +38,10 @@ export function ServiceMap({ services, onEdit }: Props) {
   };
 
   // On a narrow screen the map is wider than its box, so start in the middle.
+  const mapWidth = map ? map.width : 0;
   useLayoutEffect(() => {
-    if (canvas.current && map) canvas.current.scrollLeft = (map.width - width!) / 2;
-  }, [map, width]);
+    if (canvas.current && width) canvas.current.scrollLeft = (mapWidth - width) / 2;
+  }, [mapWidth, width]);
 
   const position = map && map.nodes.find(({ id }) => id === chosen.id);
 

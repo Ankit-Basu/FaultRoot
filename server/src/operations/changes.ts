@@ -12,6 +12,7 @@ export const toChangeDto = (change: ChangeRecord, serviceName: string) => ({
   summary: change.summary,
   author: change.author,
   reference: change.reference,
+  url: change.url ?? null,
   occurredAt: change.occurredAt,
 });
 

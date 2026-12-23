@@ -17,7 +17,37 @@ describe('POST /api/services', () => {
       name: 'payments',
       owner: 'payments team',
       dependsOn: [database.id],
+      repository: null,
+      address: null,
+      lastCheck: null,
     });
+  });
+
+  it.each(['acme/shop', 'https://github.com/acme/shop', 'https://github.com/acme/shop.git'])(
+    'accepts %s as a repository',
+    async (repository) => {
+      const response = await api
+        .post('/api/services')
+        .send({ name: 'shop', owner: 'me', repository, address: 'https://shop.example/health' });
+
+      expect(response.status).toBe(201);
+      expect(response.body).toMatchObject({
+        repository: 'acme/shop',
+        address: 'https://shop.example/health',
+      });
+    },
+  );
+
+  it('rejects a repository or address in the wrong form', async () => {
+    const response = await api
+      .post('/api/services')
+      .send({ name: 'shop', owner: 'me', repository: 'acme/..', address: 'file:///etc/passwd' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.details).toEqual([
+      { field: 'repository', message: 'Use the form owner/name, like "facebook/react".' },
+      { field: 'address', message: 'Use a full web address, like "https://example.com".' },
+    ]);
   });
 
   it('names every invalid field', async () => {

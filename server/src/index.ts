@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import { createApp } from './app.js';
 import { config } from './config.js';
 import { buildIndexes } from './database.js';
+import { startLiveUpdates } from './live.js';
 
 try {
   await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
@@ -29,7 +30,7 @@ const app = createApp({
   clientOrigin: config.CLIENT_ORIGIN,
   visitorAddressHeader: config.VISITOR_ADDRESS_HEADER,
   ...(existsSync(clientFolder) && { clientFolder }),
-  ...(config.DEMO_MODE && { writesPerMinute: 30 }),
+  ...(config.DEMO_MODE && { writesPerMinute: 30, isPublicDemo: true }),
 });
 const server = app.listen(config.PORT, (error) => {
   if (error) {
@@ -39,8 +40,11 @@ const server = app.listen(config.PORT, (error) => {
   console.log(`FaultRoot is listening on http://localhost:${config.PORT}`);
 });
 
+const stopLiveUpdates = startLiveUpdates();
+
 /** Lets requests in progress finish before the process exits. */
 function shutDown() {
+  stopLiveUpdates();
   server.close(() => {
     void mongoose.disconnect().finally(() => process.exit(0));
   });

@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import mongoose from 'mongoose';
 import { listChanges, recordChange } from '../operations/changes.js';
+import { importCommits } from '../operations/commits.js';
 import {
   acknowledgeIncident,
   addNote,
@@ -24,6 +25,7 @@ import {
   changesQuery,
   createServiceBody,
   idParams,
+  importBody,
   incidentsQuery,
   metricsQuery,
   noteBody,
@@ -63,6 +65,10 @@ routes.get('/changes', async (req, res) => {
 });
 routes.post('/changes', async (req, res) => {
   res.status(201).json(await recordChange(recordChangeBody.parse(req.body)));
+});
+
+routes.post('/changes/import', async (req, res) => {
+  res.json(await importCommits(importBody.parse(req.body).service));
 });
 
 routes.post('/alerts', async (req, res) => {

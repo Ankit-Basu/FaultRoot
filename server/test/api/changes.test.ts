@@ -25,6 +25,7 @@ describe('POST /api/changes', () => {
       summary: 'Add index to charges',
       author: 'priya',
       reference: '9f3a21c',
+      url: null,
       occurredAt,
     });
   });

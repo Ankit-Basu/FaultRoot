@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { useChanges, useIncidents, useServices } from '@/api/queries';
 import { changeTypes, type Change, type ChangeType, type Incident } from '@/api/types';
+import { ChangeReference } from '@/components/ChangeReference';
 import { ChangeTypeIcon } from '@/components/ChangeTypeIcon';
 import { useOpenDialog } from '@/components/layout/AppShell';
 import { PageHeader } from '@/components/layout/PageHeader';
@@ -16,6 +17,8 @@ import {
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MonthStrip } from '@/features/changes/MonthStrip';
+import { useFetchCommits } from '@/features/changes/useFetchCommits';
+import { isPublicDemo } from '@/lib/demo';
 import { changeTypeLabel, formatDay, formatTime, incidentHeading } from '@/lib/format';
 import { cn } from 'cn';
 
@@ -30,6 +33,8 @@ export function ChangesPage() {
     ...(service !== ANY && { service }),
     ...(type !== ANY && { type }),
   });
+  const fetchCommits = useFetchCommits();
+  const canFetch = !isPublicDemo() && services.some(({ repository }) => repository);
   const isFiltered = service !== ANY || type !== ANY;
 
   const { data: incidents = [] } = useIncidents();
@@ -44,9 +49,21 @@ export function ChangesPage() {
           title="Changes"
           description="What broke is above the ground, and what changed is below it. Confirmed causes are gold."
         >
-          <Button size="lg" onClick={() => openDialog('change')}>
-            Record a change
-          </Button>
+          <div className="flex flex-wrap gap-3">
+            {canFetch && (
+              <Button
+                size="lg"
+                variant="secondary"
+                disabled={fetchCommits.isPending}
+                onClick={() => fetchCommits.mutate(undefined)}
+              >
+                {fetchCommits.isPending ? 'Asking GitHub' : 'Get latest commits'}
+              </Button>
+            )}
+            <Button size="lg" onClick={() => openDialog('change')}>
+              Record a change
+            </Button>
+          </div>
         </PageHeader>
       </div>
 
@@ -91,7 +108,7 @@ export function ChangesPage() {
             <EmptyState title={isFiltered ? 'No changes match' : 'No changes yet'}>
               {isFiltered
                 ? 'Try another service or kind of change.'
-                : 'Record one here, or send them from your pipeline to POST /api/changes.'}
+                : 'Record one here, link a service to its GitHub repository, or send them from your pipeline.'}
             </EmptyState>
           )}
           {changes.data && <ChangeLog changes={changes.data} causedBy={causedBy} />}
@@ -159,7 +176,11 @@ function ChangeRow({ change, caused, isChosen }: RowProps) {
         <p className="font-semibold">{change.summary}</p>
         <p className="text-[0.95rem] text-muted-foreground">
           {changeTypeLabel[change.type]} by {change.author}
-          {change.reference && change.reference !== change.summary && <>, {change.reference}</>}
+          {change.reference && change.reference !== change.summary && (
+            <>
+              , <ChangeReference change={change} />
+            </>
+          )}
         </p>
         {caused && (
           <p className="text-[0.95rem]">

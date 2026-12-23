@@ -6,6 +6,7 @@ import { ServiceModel } from '../models/service.js';
 import { recordChange } from '../operations/changes.js';
 import { acknowledgeIncident, ingestAlert } from '../operations/incidents.js';
 import { investigate } from '../operations/investigation.js';
+import { projects } from './projects.js';
 import { activeAlerts, pastIncidents, recentChanges, services } from './shop.js';
 
 /**
@@ -21,10 +22,11 @@ try {
   await mongoose.connect(config.MONGODB_URI, { serverSelectionTimeoutMS: 10_000 });
   await prepareDatabase(process.argv.includes('--reset'));
   const ids = await seedServices();
+  await ServiceModel.create(projects);
   for (const past of pastIncidents) await seedPastIncident(past, ids);
   await seedToday();
   console.log(
-    `Added ${services.length} services, ${await ChangeModel.countDocuments()} changes and ` +
+    `Added ${await ServiceModel.countDocuments()} services, ${await ChangeModel.countDocuments()} changes and ` +
       `${await IncidentModel.countDocuments()} incidents to "${mongoose.connection.name}".`,
   );
 } catch (error) {

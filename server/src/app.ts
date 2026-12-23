@@ -2,6 +2,7 @@ import compression from 'compression';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
+import { demoRules } from './http/demoRules.js';
 import { errorHandler, unknownRoute } from './http/errorHandler.js';
 import { limitWrites } from './http/limitWrites.js';
 import { routes } from './http/routes.js';
@@ -15,6 +16,8 @@ export interface AppOptions {
   writesPerMinute?: number;
   /** The header that holds the visitor's address, if a proxy in front of the app always sets it. */
   visitorAddressHeader?: string | undefined;
+  /** Stops visitors from choosing which addresses the server contacts. */
+  isPublicDemo?: boolean;
 }
 
 /** Builds the app without starting it, so tests can call it without opening a port. */
@@ -28,6 +31,7 @@ export function createApp(options: AppOptions) {
     app.use('/api', limitWrites(options.writesPerMinute, options.visitorAddressHeader));
   }
   app.use(express.json({ limit: '50kb' }));
+  if (options.isPublicDemo) app.use('/api', demoRules);
   app.use('/api', routes, unknownRoute);
   if (options.clientFolder) app.use(serveClient(options.clientFolder));
   app.use(unknownRoute);

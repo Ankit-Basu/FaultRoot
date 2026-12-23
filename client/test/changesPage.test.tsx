@@ -35,6 +35,23 @@ describe('changes page', () => {
     expect(within(otherRow).queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('counts the changes that do not fit above the date on a busy day', async () => {
+    const [change] = investigation.suspects.map((suspect) => suspect.change);
+    const occurredAt = new Date().toISOString();
+    fakeApi({
+      'GET /changes': () => ({
+        body: Array.from({ length: 12 }, (_, i) => ({ ...change!, id: `chg${i}`, occurredAt })),
+      }),
+      'GET /incidents': () => ({ body: [] }),
+      'GET /services': () => ({ body: [] }),
+    });
+    await openApp('/changes');
+
+    const more = await screen.findByText(/^\+\d+$/);
+    expect(more).toHaveTextContent('+8');
+    expect(within(more.parentElement!).getAllByRole('link', { hidden: true })).toHaveLength(4);
+  });
+
   it('marks the change that a link points to', async () => {
     const [chosen, other] = investigation.suspects.map(({ change }) => change);
     fakeApi({

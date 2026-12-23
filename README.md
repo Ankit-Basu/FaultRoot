@@ -2,7 +2,7 @@
 
 When something breaks in production, the first question is usually "what changed?" FaultRoot answers it. It takes an alert, follows the map of which service relies on which, and ranks the recent deploys, migrations, config changes and feature flags that could have caused the problem.
 
-**[Open the live demo](https://faultroot.onrender.com).** It runs on a free server that sleeps when nobody is using it, so the first visit can take about a minute. The data is made up.
+**[Open the live demo](https://faultroot.onrender.com).** It runs on a free server that sleeps when nobody is using it, so the first visit can take about a minute. The online shop in it is made up. The live checks and commits come from my real projects.
 
 ![The overview page, with a failing checkout service at ground level. The services it affects branch upwards and the services it relies on grow down as roots. A path is lit from checkout to the most likely cause, a database migration.](docs/screenshots/overview-dark.webp)
 
@@ -24,6 +24,12 @@ The failing service sits on the ground line. Everything that relies on it grows 
 - The 24 hours before the incident can be rewound or replayed, to see which changes had been made by then.
 - The app says what it could not check. A service that has never reported a change is marked "No history", because silence from it proves nothing.
 
+**Live data**
+
+- Link a service to a public GitHub repository, and its commits are recorded as deploys, each with a link to GitHub. New ones arrive every 10 minutes, or at once with **Get latest commits**.
+- Give a service a web address, and FaultRoot visits it every minute. If it fails twice in a row, an incident opens by itself, with the newest commits already ranked.
+- When the service answers again, the timeline says so. The incident stays open until a person says what the cause was.
+
 **Services and changes**
 
 - A map shows every service and what it relies on. Choosing one shows what would be affected if it failed, and where the cause could be.
@@ -39,6 +45,7 @@ It also has light and dark themes, a command menu (Ctrl K), and layouts for phon
 | ![An incident with its ranked likely causes and score breakdown](docs/screenshots/incident-dark.webp)             | ![The same incident rewound to almost two hours before it broke, when checkout was still working](docs/screenshots/rewind-dark.webp) |
 | ![The service map, showing the four services affected if payments-db fails](docs/screenshots/services-light.webp) | ![The last 30 days, with incidents above the ground and changes below it](docs/screenshots/changes-light.webp)                       |
 | ![A resolved incident with its post-mortem draft and timeline](docs/screenshots/postmortem-light.webp)            | ![The overview page in the light theme](docs/screenshots/overview-light.webp)                                                        |
+| ![Live checks of three real websites, beside the list of incidents](docs/screenshots/live-checks-light.webp)      | ![Linking a service to its GitHub repository and the address to check](docs/screenshots/link-service-dark.webp)                      |
 
 The same pages on a phone:
 
@@ -74,9 +81,9 @@ npm run dev
 
 Then open <http://localhost:5173>. The API runs on port 4000.
 
-`npm run seed` fills an empty database with a demo online shop: 12 services, a history of changes, and two incidents in progress. It stops if the database already has data. `npm run seed:reset` **deletes everything in that database** and starts again.
+`npm run seed` fills an empty database with a demo online shop: 12 services, a history of changes, and two incidents in progress. It also adds four of my real projects, whose commits and checks arrive when the app starts. It stops if the database already has data. `npm run seed:reset` **deletes everything in that database** and starts again.
 
-No API keys are needed. To change the port or the database address, copy `server/.env.example` to `server/.env` and edit it.
+No API keys are needed. GitHub allows 60 requests an hour without one, which is enough for these projects. With more repositories, set `GITHUB_TOKEN`; it needs no permissions. To change this, the port or the database address, copy `server/.env.example` to `server/.env` and edit it.
 
 | Command             | What it does                                  |
 | ------------------- | --------------------------------------------- |
@@ -97,7 +104,7 @@ After `npm run build`, one Express server runs everything: it answers `/api` and
 2. In Render, choose **New**, then **Blueprint**, and pick this repository. Paste the connection string when it asks for `MONGODB_URI`, with `/faultroot` as the database name.
 3. In Atlas, allow the outbound addresses that Render lists for the service.
 
-This setup is a **public demo**. It deletes everything in that database and loads the demo data again each time the server starts, because the demo's dates are relative to now. It also sets `DEMO_MODE`, which limits each visitor to 30 changes a minute and shows a notice on every page. Free services sleep after 15 quiet minutes, so the first visit after that can take about a minute.
+This setup is a **public demo**. It deletes everything in that database and loads the demo data again each time the server starts, because the demo's dates are relative to now. It also sets `DEMO_MODE`, which limits each visitor to 30 changes a minute and stops them from choosing the repositories and addresses that the server contacts. Free services sleep after 15 quiet minutes, so the first visit after that can take about a minute.
 
 ### Try it
 
@@ -108,14 +115,24 @@ This setup is a **public demo**. It deletes everything in that database and load
 5. Press **Send test alert** twice with the same details. The second alert joins the first incident.
 6. Open **Services** and choose payments-db to see what would fail with it.
 
+To see an incident open by itself, start a small website in a second terminal:
+
+```bash
+node -e "require('http').createServer((req, res) => res.end('ok')).listen(4321)"
+```
+
+Add a service with the address `http://localhost:4321` and any public repository. Once it shows as answering, stop the website. The incident opens within about a minute and a half, and any commits from the last 24 hours are ranked as suspects.
+
 ## Architecture
 
 ```mermaid
 flowchart LR
     tools[Monitoring tools and pipelines] -->|alerts, changes| routes
+    outside[GitHub and websites] -->|commits, health| live
     browser[React app] -->|/api| routes
     subgraph Express
         routes[Routes: check the input] --> operations[Operations: read and write]
+        live[Live updates: on a timer] --> operations
         operations --> domain[Domain: rules with no database]
     end
     operations --> db[(MongoDB)]
@@ -127,6 +144,8 @@ server/src
   schemas/      what each request is allowed to contain
   operations/   one function per thing the app can do
   domain/       graph walk, ranking, coverage and post-mortem, as plain functions
+  sources/      reads commits from GitHub
+  live.ts       runs the commit import and the health checks on a timer
   models/       collections and indexes
   seed/         demo data
 client/src
@@ -163,6 +182,7 @@ For example, the migration in the screenshot happened 9 minutes before the incid
 | `POST /api/incidents/:id/resolve`      | Record the fix and the confirmed cause                           |
 | `GET /api/incidents/:id/postmortem`    | Post-mortem draft in Markdown, once resolved                     |
 | `GET`, `POST /api/changes`             | List changes by `service` and `type`, or record one              |
+| `POST /api/changes/import`             | Fetch new commits from GitHub, for all services or one           |
 | `GET`, `POST /api/services`            | List or add services                                             |
 | `PATCH`, `DELETE /api/services/:id`    | Edit or remove a service                                         |
 | `GET /api/metrics?days=30`             | Response times and causes                                        |
@@ -190,7 +210,7 @@ Errors always look like this, with `details` when particular fields are wrong:
 
 ## Testing
 
-There are 136 tests: 83 for the server and 53 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
+There are 170 tests: 105 for the server and 65 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The health checks are tested against a small web server that the tests start and break. The client tests run the real pages and replace only the network. GitHub's answers are replaced in both, so the tests work offline.
 
 GitHub Actions is set up to run linting, type checks, tests and builds on every push to `main`.
 
@@ -198,7 +218,10 @@ GitHub Actions is set up to run linting, type checks, tests and builds on every 
 
 - **There is no sign-in.** Anyone who can reach the API can use it, and names are typed in by hand. The public demo setup limits how often each visitor can write, but it does not keep anyone out, so do not use it for real incidents.
 - **The scoring weights are a starting judgement, not learned from data.** The demo's "first suspect was right" figure comes from made-up incidents, so it shows how the measure works, not how accurate the ranking is.
-- **It only knows about changes that are reported to it.** It does not read logs or metrics, and a cause that is not a change, such as a traffic spike, will not appear.
+- **Every commit counts as a deploy, at the time it was committed.** A commit that was never released can still be a suspect, and one released long after it was written can be missed. Reading GitHub's deployment records would fix both.
+- **Health checks run from one place, once a minute.** If FaultRoot's own connection fails, every checked service looks down. If FaultRoot is asleep or stopped, nothing is checked.
+- **Outside the public demo, anyone who can reach the API can choose which addresses it visits**, including private ones on the same network. That needs sign-in and a list of allowed addresses before real use.
+- **It only knows about changes that are reported to it or linked.** It does not read logs or metrics, and a cause that is not a change, such as a traffic spike, will not appear.
 - **An alert that returns after its incident is resolved opens a new incident.** The two are not linked.
 - **Alerts with different titles open separate incidents**, even if they have the same cause.
 - **Lists show the newest 100 entries.** There are no further pages yet.
@@ -208,7 +231,7 @@ GitHub Actions is set up to run linting, type checks, tests and builds on every 
 
 ### Claude Code
 
-Most of this project was built with Claude Code, including the first version of the code, the tests, the interface and most of this document. It later added the rewind, the service map and the 30-day view. The work went in this order: pick the problem, write the ranking rules as tested functions, add the API, then build the interface and check it in a real browser.
+Most of this project was built with Claude Code, including the first version of the code, the tests, the interface and most of this document. It later added the rewind, the service map, the 30-day view, the GitHub commits and the health checks. The work went in this order: pick the problem, write the ranking rules as tested functions, add the API, then build the interface and check it in a real browser.
 
 Checking the result found problems that reading the code had not:
 
@@ -216,6 +239,7 @@ Checking the result found problems that reading the code had not:
 - After acknowledging an incident, your name was not remembered for the next form. A test that delays the server's reply reproduced it.
 - `npm install` left out files needed on other operating systems, because of a version overlap between two tools. Pinning one version fixed it.
 - Clicking a mark in the 30-day view went to the right change but did not highlight it, because browsers do not update that kind of link style inside a single-page app. A check in a real browser found it, and a test now covers it.
+- Made-up data had hidden a problem. The first incident with commits from a busy repository listed all 29 suspects, one below the other. The page now starts with the likeliest five.
 
 ### Code0
 

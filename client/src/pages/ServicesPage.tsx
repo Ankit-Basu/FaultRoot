@@ -23,6 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { CheckResult } from '@/features/services/LiveChecks';
 import { ServiceDialog } from '@/features/services/ServiceDialog';
 import { ServiceMap } from '@/features/services/ServiceMap';
 
@@ -101,7 +102,24 @@ function ServiceTable({ services, onEdit, onDelete }: TableProps) {
         <TableBody>
           {services.map((service) => (
             <TableRow key={service.id}>
-              <TableCell className="py-3 font-semibold">{service.name}</TableCell>
+              <TableCell className="py-3 wrap-break-word max-md:whitespace-normal">
+                <span className="font-semibold">{service.name}</span>
+                {service.address && (
+                  <span className="block">
+                    <CheckResult check={service.lastCheck} />
+                  </span>
+                )}
+                {service.repository && (
+                  <a
+                    href={`https://github.com/${service.repository}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="block text-[0.95rem] text-muted-foreground underline underline-offset-3"
+                  >
+                    {service.repository}
+                  </a>
+                )}
+              </TableCell>
               <TableCell>{service.owner}</TableCell>
               <TableCell className="whitespace-normal max-md:hidden">
                 {listNames(service.dependsOn) || <Nothing />}

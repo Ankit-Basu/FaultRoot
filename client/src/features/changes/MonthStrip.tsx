@@ -48,7 +48,7 @@ export function MonthStrip({ changes, incidents, causedBy }: Props) {
             className={cn('relative min-w-0 flex-1', i < DAYS - DAYS_ON_A_PHONE && 'max-sm:hidden')}
           >
             <Stack side="above" height={SKY} total={day.incidents.length}>
-              {day.incidents.slice(0, MOST_SHOWN).map((incident) => (
+              {thatFit(day.incidents).map((incident) => (
                 <Mark
                   key={incident.id}
                   to={`/incidents/${incident.id}`}
@@ -59,7 +59,7 @@ export function MonthStrip({ changes, incidents, causedBy }: Props) {
               ))}
             </Stack>
             <Stack side="below" height={GROUND - 48} total={day.changes.length}>
-              {day.changes.slice(0, MOST_SHOWN).map((change) => (
+              {thatFit(day.changes).map((change) => (
                 <Mark
                   key={change.id}
                   to={`#${change.id}`}
@@ -80,6 +80,10 @@ export function MonthStrip({ changes, incidents, causedBy }: Props) {
     </section>
   );
 }
+
+/** On a busy day, the last place is for the number of marks left out. */
+const thatFit = <T,>(marks: T[]) =>
+  marks.length > MOST_SHOWN ? marks.slice(0, MOST_SHOWN - 1) : marks;
 
 interface StackProps {
   side: 'above' | 'below';
@@ -102,7 +106,7 @@ function Stack({ side, height, total, children }: StackProps) {
         <span
           className={cn('text-xs', side === 'above' ? 'text-muted-foreground' : 'text-soil-muted')}
         >
-          +{total - MOST_SHOWN}
+          +{total - MOST_SHOWN + 1}
         </span>
       )}
     </div>

@@ -1,5 +1,7 @@
 import { ArrowUpIcon } from 'lucide-react';
+import { useState } from 'react';
 import type { Investigation, Suspect } from '@/api/types';
+import { ChangeReference } from '@/components/ChangeReference';
 import CountUp from '@/components/react-bits/CountUp';
 import { changeTypeLabel, formatBefore, plural } from '@/lib/format';
 import { cn } from 'cn';
@@ -9,6 +11,9 @@ const PARTS = [
   { key: 'proximity', label: 'Closeness', max: 35, className: 'bg-root' },
   { key: 'type', label: 'Kind of change', max: 15, className: 'bg-[oklch(0.68_0.09_158)]' },
 ] as const;
+
+/** A busy repository can have dozens of commits in a day, so the unlikely ones wait. */
+const SHOWN_AT_FIRST = 5;
 
 interface Props {
   investigation: Investigation;
@@ -21,6 +26,9 @@ interface Props {
 /** The ranked changes. Choosing one opens its evidence and traces it in the tree. */
 export function SuspectList({ investigation, selected, onSelect, onConfirm }: Props) {
   const { suspects, coverage } = investigation;
+  const [showsAll, setShowsAll] = useState(false);
+  const isFurtherDown = suspects.findIndex((suspect) => suspect === selected) >= SHOWN_AT_FIRST;
+  const shown = showsAll || isFurtherDown ? suspects : suspects.slice(0, SHOWN_AT_FIRST);
   const unknown = coverage.filter(({ status }) => status === 'unknown').length;
 
   return (
@@ -39,7 +47,7 @@ export function SuspectList({ investigation, selected, onSelect, onConfirm }: Pr
             a percentage chance.
           </p>
           <ol className="mt-4 space-y-2">
-            {suspects.map((suspect) => (
+            {shown.map((suspect) => (
               <SuspectItem
                 key={suspect.change.id}
                 suspect={suspect}
@@ -49,6 +57,15 @@ export function SuspectList({ investigation, selected, onSelect, onConfirm }: Pr
               />
             ))}
           </ol>
+          {shown.length < suspects.length && (
+            <button
+              type="button"
+              onClick={() => setShowsAll(true)}
+              className="mt-3 h-9 rounded-md border border-white/20 bg-white/8 px-3.5 text-sm font-semibold outline-offset-2 outline-marigold transition-colors hover:bg-white/15 focus-visible:outline-3"
+            >
+              Show {suspects.length - shown.length} more
+            </button>
+          )}
         </>
       )}
     </div>
@@ -146,7 +163,11 @@ function Evidence({ suspect, onConfirm }: Pick<ItemProps, 'suspect' | 'onConfirm
         {describePath(path)}
         <span className="block text-soil-muted">
           By {change.author}
-          {change.reference && `, ${change.reference}`}
+          {change.reference && (
+            <>
+              , <ChangeReference change={change} />
+            </>
+          )}
         </span>
       </p>
       {onConfirm && (

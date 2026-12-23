@@ -48,6 +48,18 @@ This only works if the index exists, so the server builds every index before it 
 
 Acknowledging and resolving use the same idea: one database operation checks the status and changes it, so two people cannot both resolve an incident.
 
+## Live data
+
+`live.ts` runs two jobs while the server is up. One reads commits from GitHub every 10 minutes, and the other visits each service's address every minute. A job starts again only after it has ended, so a slow run never overlaps the next.
+
+- **Asking GitHub, not being told by it.** A webhook would bring commits at once, but it needs a public address and a secret for every repository. Asking works on a laptop and needs no setup. The cost is a delay of up to 10 minutes, so the newest commits are also fetched at the moment a health check fails.
+- **A commit is stored once**, however many imports overlap. A unique index on the service and the commit's address refuses the second copy, as it does for incidents.
+- **A failure must happen twice, 5 seconds apart**, before anyone is told. One lost request is not an outage.
+- **A failing check is an ordinary alert.** It goes through the same code as alerts from outside, so an hour of failures is still one incident.
+- **Recovery adds a note and does not resolve the incident.** A service that answers again may fail again, and only a person can say what the cause was.
+- **Visitors to the public demo cannot link anything.** Otherwise they could make the server contact any address they like.
+- **FaultRoot does not check itself.** If it is down, it cannot say so.
+
 ## Keeping the record accurate
 
 When an incident is resolved, the cause, the route it took and the affected services are copied into the incident. If someone edits the service map next month, the post-mortem still says what was true at the time. The cost is some repeated data.
@@ -85,7 +97,7 @@ The same picture is used on three pages, so it only has to be learned once. On a
 
 One Express server answers the API and serves the built frontend, so there is one address, one thing to deploy, and no cross-site requests. The cost is that both parts restart together, which is fine at this size.
 
-- **The public demo reloads its data on every start.** The demo is only interesting when an incident looks recent, and a free server restarts often because it sleeps when idle. Visitors' additions are lost, and the notice on each page says so.
+- **The public demo reloads its data on every start.** The demo is only interesting when an incident looks recent, and a free server restarts often because it sleeps when idle. Visitors' additions are lost.
 - **Only writes are limited**, to 30 a minute for each visitor. Reading is what the page does by itself every 10 seconds.
 - **The visitor's address comes from a header named in a setting.** The first version counted the proxies in front of the app instead. On the live site, requests from one computer were counted as several visitors, because Render passes them through servers that change from request to request. Render sits behind Cloudflare, which puts the visitor's own address in `CF-Connecting-IP`. The setting is empty by default, because without such a proxy visitors could write that header themselves.
 - **The theme script is a separate file**, so the security rules can refuse every script written inside a page.

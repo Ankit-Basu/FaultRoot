@@ -155,6 +155,9 @@ const EXPLANATIONS: Record<Exclude<CoverageStatus, 'changed'>, string> = {
   out_of_scope: 'It is more than three steps away, so it was not checked.',
 };
 
+/** How many changes the small box beside a service has room for. */
+const LISTED = 5;
+
 function Details({ service, status, suspects, incident, isBefore }: Props) {
   return (
     <>
@@ -165,11 +168,12 @@ function Details({ service, status, suspects, incident, isBefore }: Props) {
         <p>It relies on {incident.service.name}, so it is affected too.</p>
       )}
       {status !== null && status !== 'changed' && <p>{EXPLANATIONS[status]}</p>}
-      {suspects.map(({ change, minutesBefore }) => (
+      {suspects.slice(0, LISTED).map(({ change, minutesBefore }) => (
         <p key={change.id}>
           {change.summary}, {formatBefore(minutesBefore)}
         </p>
       ))}
+      {suspects.length > LISTED && <p>And {suspects.length - LISTED} more.</p>}
     </>
   );
 }

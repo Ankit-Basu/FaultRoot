@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { IncidentList } from '@/features/incidents/IncidentList';
 import { MetricsPanel } from '@/features/incidents/MetricsPanel';
+import { LiveChecks } from '@/features/services/LiveChecks';
 import { InvestigationView } from '@/features/investigation/InvestigationView';
 import { changeTypeLabel, describeState, formatBefore, incidentHeading } from '@/lib/format';
 
@@ -40,7 +41,10 @@ export function OverviewPage() {
       {urgent ? <UrgentIncident incident={urgent} active={active} /> : <AllQuiet />}
       <div className="mx-auto grid max-w-7xl gap-x-16 gap-y-12 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_25rem]">
         <IncidentList incidents={incidents.data} />
-        <MetricsPanel />
+        <div className="space-y-12">
+          <LiveChecks />
+          <MetricsPanel />
+        </div>
       </div>
     </>
   );

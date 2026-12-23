@@ -6,6 +6,9 @@ const service = (id: string, ...dependsOn: string[]) => ({
   name: id,
   owner: 'Team',
   dependsOn,
+  repository: null,
+  address: null,
+  lastCheck: null,
 });
 
 const shop = [
@@ -49,6 +52,23 @@ describe('layoutMap', () => {
     for (let i = 1; i < row.length; i++) expect(row[i]! - row[i - 1]!).toBeGreaterThanOrEqual(120);
     expect(Math.min(...row)).toBeGreaterThanOrEqual(60);
     expect(Math.max(...row)).toBeLessThanOrEqual(map.width - 60);
+  });
+
+  it('puts services without links at both ends, so the connected ones stay in the middle', () => {
+    const map = layoutMap({ width: 900, services: [service('a'), service('b'), ...shop] });
+    const top = map.nodes.filter(({ level }) => level === 0).toSorted((a, b) => a.x - b.x);
+
+    expect(top.map(({ id }) => id)).toEqual(['a', 'web', 'mobile', 'b']);
+  });
+
+  it('leaves room for the label to the right of the last service in a row', () => {
+    const services = [...'abcdef'].map((id) => service(id, id === 'f' ? 'x' : 'y'));
+    const map = layoutMap({
+      width: 780,
+      services: [...services, service('x', 'z'), service('y', 'z'), service('z')],
+    });
+
+    expect(at(map, 'x').x).toBeLessThanOrEqual(map.width - 128);
   });
 
   it('draws every link once and finishes when services rely on each other', () => {

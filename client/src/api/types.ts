@@ -17,6 +17,12 @@ export interface Service {
   name: string;
   owner: string;
   dependsOn: string[];
+  /** On GitHub, as "owner/name". */
+  repository: string | null;
+  /** Visited every minute, to notice when the service stops answering. */
+  address: string | null;
+  /** Null until the address has been visited. */
+  lastCheck: { ok: boolean; at: string; message: string } | null;
 }
 
 export interface Change {
@@ -26,6 +32,8 @@ export interface Change {
   summary: string;
   author: string;
   reference: string | null;
+  /** The commit's page on GitHub, if the change was imported from there. */
+  url: string | null;
   occurredAt: string;
 }
 

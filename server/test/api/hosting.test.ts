@@ -95,3 +95,29 @@ describe('limiting writes on a public demo', () => {
     );
   });
 });
+
+describe('choosing what the server contacts', () => {
+  const service = { name: 'shop', owner: 'me' };
+  const linked = { ...service, address: 'http://169.254.169.254/' };
+
+  it('is refused on a public demo, where anyone could choose', async () => {
+    const demo = request(createApp({ clientOrigin, isPublicDemo: true }));
+
+    for (const attempt of [
+      demo.post('/api/services').send(linked),
+      demo.post('/api/services').send({ ...service, repository: 'acme/shop' }),
+      demo.patch('/api/services/64b0c0ffee0c0ffee0c0ffee').send({ address: null }),
+      demo.post('/api/changes/import').send({}),
+    ]) {
+      const response = await attempt;
+      expect(response.status).toBe(403);
+      expect(response.body.error.code).toBe('NOT_IN_DEMO');
+    }
+    expect((await demo.post('/api/services').send(service)).status).toBe(201);
+  });
+
+  it('is allowed everywhere else', async () => {
+    const app = request(createApp({ clientOrigin }));
+    expect((await app.post('/api/services').send(linked)).status).toBe(201);
+  });
+});

@@ -10,11 +10,15 @@ import type {
   Severity,
 } from './types';
 
-/** Incidents move while people watch them, so these views refresh on their own. */
+/** Incidents and health checks move while people watch them, so these refresh on their own. */
 const LIVE = { refetchInterval: 10_000 };
 
 export const useServices = () =>
-  useQuery({ queryKey: ['services'], queryFn: () => getJson<Service[]>('/services') });
+  useQuery({
+    queryKey: ['services'],
+    queryFn: () => getJson<Service[]>('/services'),
+    ...LIVE,
+  });
 
 export const useChanges = (filter: { service?: string; type?: ChangeType }) =>
   useQuery({
@@ -104,7 +108,8 @@ export interface ChangeInput {
 export const useRecordChange = () =>
   useWrite((change: ChangeInput) => sendJson<Change>('POST', '/changes', change));
 
-export type ServiceInput = Omit<Service, 'id'>;
+export type ServiceInput = Pick<Service, 'name' | 'owner' | 'dependsOn'> &
+  Partial<Pick<Service, 'repository' | 'address'>>;
 export const useSaveService = (id?: string) =>
   useWrite((service: ServiceInput) =>
     id

@@ -18,6 +18,22 @@ export const serviceName = requiredText(60).regex(
   'Use lowercase letters, numbers and single hyphens, like "payments-api".',
 );
 
+/** Accepts "owner/name" or the address of the repository's page, and keeps "owner/name". */
+export const repository = z
+  .string()
+  .trim()
+  .transform((value) => value.replace(/^https:\/\/github\.com\//, '').replace(/(\.git)?\/?$/, ''))
+  .pipe(
+    z
+      .string()
+      .max(140)
+      .regex(/^[a-z0-9-]+\/(?!\.\.?$)[\w.-]+$/i, 'Use the form owner/name, like "facebook/react".'),
+  );
+
+export const webAddress = z
+  .url({ protocol: /^https?$/, error: 'Use a full web address, like "https://example.com".' })
+  .max(300, 'Must be 300 characters or fewer.');
+
 export const pastDate = z.iso
   .datetime({ offset: true, error: 'Must be a date and time in ISO 8601 format.' })
   .transform((value) => new Date(value))

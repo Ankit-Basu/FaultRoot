@@ -10,7 +10,16 @@ const toDto = (service: ServiceRecord) => ({
   name: service.name,
   owner: service.owner,
   dependsOn: service.dependsOn.map((id) => id.toString()),
+  repository: service.repository ?? null,
+  address: service.address ?? null,
+  lastCheck: currentCheck(service),
 });
+
+/** The last result says nothing about an address that has not been visited yet. */
+function currentCheck({ address, lastCheck }: ServiceRecord) {
+  if (!lastCheck || lastCheck.address !== address) return null;
+  return { ok: lastCheck.ok, at: lastCheck.at, message: lastCheck.message };
+}
 
 export async function listServices() {
   const services = await ServiceModel.find().sort({ name: 1 }).lean();

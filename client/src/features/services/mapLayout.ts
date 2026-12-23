@@ -20,6 +20,8 @@ export const LEVEL_GAP = 104;
 const TOP_MARGIN = 88;
 const BOTTOM_MARGIN = 84;
 const MIN_NODE_WIDTH = 128;
+/** From the middle of a service to the end of the label on its right. */
+const LABEL_ROOM = 128;
 
 export function layoutMap({ width: available, services }: { width: number; services: Service[] }) {
   const levels = [...Map.groupBy(services, levelFinder(services))].sort(([a], [b]) => a - b);
@@ -30,7 +32,7 @@ export function layoutMap({ width: available, services }: { width: number; servi
   const placed = new Map<string, MapNode>();
   for (const [level, row] of levels) {
     // Each service would like to be below the middle of the services that rely on it.
-    const wishes = row
+    const wishes = (level === 0 ? linkedInTheMiddle(row) : row)
       .map((service) => {
         const above = [...placed.values()].filter(({ dependsOn }) =>
           dependsOn.includes(service.id),
@@ -95,6 +97,14 @@ function levelFinder(services: Service[]) {
   return levelOf;
 }
 
+/** Puts services without any links at both ends of the top row, so that the map stays centred. */
+function linkedInTheMiddle(topRow: Service[]): Service[] {
+  const alone = topRow.filter(({ dependsOn }) => dependsOn.length === 0);
+  const linked = topRow.filter(({ dependsOn }) => dependsOn.length > 0);
+  const half = Math.ceil(alone.length / 2);
+  return [...alone.slice(0, half), ...linked, ...alone.slice(half)];
+}
+
 /** Moves positions apart until none are closer than `gap`, keeping the row as centred as it can. */
 function spread(wishes: number[], gap: number, width: number): number[] {
   const positions: number[] = [];
@@ -102,7 +112,9 @@ function spread(wishes: number[], gap: number, width: number): number[] {
 
   const drift = mean(positions) - mean(wishes);
   const leftmost = gap / 2 - positions[0]!;
-  const rightmost = width - gap / 2 - positions.at(-1)!;
+  // Labels sit on the right, so leave room for the last one unless the row needs the space itself.
+  const spare = width - gap / 2 - (wishes.length - 1) * gap;
+  const rightmost = width - Math.min(LABEL_ROOM, spare) - positions.at(-1)!;
   const shift = Math.min(Math.max(-drift, leftmost), rightmost);
   return positions.map((x) => x + shift);
 }
