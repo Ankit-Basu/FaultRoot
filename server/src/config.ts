@@ -6,7 +6,8 @@ const environment = z.object({
   CLIENT_ORIGIN: z.url().default('http://localhost:5173'),
   /** For a public demo: limits how often each visitor can write, and shows a notice. */
   DEMO_MODE: z.stringbool().default(false),
-  TRUSTED_PROXIES: z.coerce.number().int().min(0).default(0),
+  /** Only set this if a proxy always writes this header. Otherwise visitors could forge it. */
+  VISITOR_ADDRESS_HEADER: z.string().optional(),
 });
 
 /** Read once at startup, so a bad setting stops the server with a clear message. */

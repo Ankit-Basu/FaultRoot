@@ -2,6 +2,8 @@
 
 When something breaks in production, the first question is usually "what changed?" FaultRoot answers it. It takes an alert, follows the map of which service relies on which, and ranks the recent deploys, migrations, config changes and feature flags that could have caused the problem.
 
+**[Open the live demo](https://faultroot.onrender.com).** It runs on a free server that sleeps when nobody is using it, so the first visit can take about a minute. The data is made up.
+
 ![The overview page, with a failing checkout service at ground level. The services it affects branch upwards and the services it relies on grow down as roots. A path is lit from checkout to the most likely cause, a database migration.](docs/screenshots/overview-dark.webp)
 
 The failing service sits on the ground line. Everything that relies on it grows above, and everything it relies on grows below, one soil layer per step. The lit root leads to the most likely cause.
@@ -188,7 +190,7 @@ Errors always look like this, with `details` when particular fields are wrong:
 
 ## Testing
 
-There are 135 tests: 82 for the server and 53 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
+There are 136 tests: 83 for the server and 53 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The client tests run the real pages and replace only the network.
 
 GitHub Actions is set up to run linting, type checks, tests and builds on every push to `main`.
 

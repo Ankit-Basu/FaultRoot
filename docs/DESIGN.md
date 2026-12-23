@@ -87,7 +87,7 @@ One Express server answers the API and serves the built frontend, so there is on
 
 - **The public demo reloads its data on every start.** The demo is only interesting when an incident looks recent, and a free server restarts often because it sleeps when idle. Visitors' additions are lost, and the notice on each page says so.
 - **Only writes are limited**, to 30 a minute for each visitor. Reading is what the page does by itself every 10 seconds.
-- **The number of proxies in front is a setting.** Trusting too many would let someone forge an address and avoid the limit.
+- **The visitor's address comes from a header named in a setting.** The first version counted the proxies in front of the app instead. On the live site, requests from one computer were counted as several visitors, because Render passes them through servers that change from request to request. Render sits behind Cloudflare, which puts the visitor's own address in `CF-Connecting-IP`. The setting is empty by default, because without such a proxy visitors could write that header themselves.
 - **The theme script is a separate file**, so the security rules can refuse every script written inside a page.
 
 ## A note on `tsx`

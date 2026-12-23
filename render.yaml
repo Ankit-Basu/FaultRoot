@@ -17,8 +17,9 @@ services:
         sync: false
       - key: DEMO_MODE
         value: 'true'
-      - key: TRUSTED_PROXIES
-        value: '1'
+      # Render sits behind Cloudflare, which puts each visitor's own address in this header.
+      - key: VISITOR_ADDRESS_HEADER
+        value: cf-connecting-ip
       - key: NODE_VERSION
         value: '22'
       # The tests use this package's copy of MongoDB. The build does not need it.

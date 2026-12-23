@@ -27,7 +27,7 @@ try {
 const clientFolder = fileURLToPath(new URL('../../client/dist', import.meta.url));
 const app = createApp({
   clientOrigin: config.CLIENT_ORIGIN,
-  trustedProxies: config.TRUSTED_PROXIES,
+  visitorAddressHeader: config.VISITOR_ADDRESS_HEADER,
   ...(existsSync(clientFolder) && { clientFolder }),
   ...(config.DEMO_MODE && { writesPerMinute: 30 }),
 });

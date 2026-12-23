@@ -13,19 +13,20 @@ export interface AppOptions {
   clientFolder?: string;
   /** How often one visitor can write. Without it, there is no limit. */
   writesPerMinute?: number;
-  /** How many proxies sit in front of the app, so it can tell visitors apart. */
-  trustedProxies?: number;
+  /** The header that holds the visitor's address, if a proxy in front of the app always sets it. */
+  visitorAddressHeader?: string | undefined;
 }
 
 /** Builds the app without starting it, so tests can call it without opening a port. */
 export function createApp(options: AppOptions) {
   const app = express();
-  app.set('trust proxy', options.trustedProxies ?? 0);
   // Every address in the page is relative, and forcing https would break it on a plain http host.
   app.use(helmet({ contentSecurityPolicy: { directives: { upgradeInsecureRequests: null } } }));
   app.use(compression());
   app.use(cors({ origin: options.clientOrigin }));
-  if (options.writesPerMinute) app.use('/api', limitWrites(options.writesPerMinute));
+  if (options.writesPerMinute) {
+    app.use('/api', limitWrites(options.writesPerMinute, options.visitorAddressHeader));
+  }
   app.use(express.json({ limit: '50kb' }));
   app.use('/api', routes, unknownRoute);
   if (options.clientFolder) app.use(serveClient(options.clientFolder));

@@ -71,10 +71,27 @@ describe('limiting writes on a public demo', () => {
     expect((await request(app).get('/api/services')).status).toBe(200);
   });
 
-  it('counts each visitor behind the proxy separately, and ignores a forged address', async () => {
-    const app = createApp({ clientOrigin, writesPerMinute: 1, trustedProxies: 1 });
-    expect((await write(app, '203.0.113.1')).status).toBe(400);
-    expect((await write(app, '203.0.113.2')).status).toBe(400);
-    expect((await write(app, '198.51.100.9, 203.0.113.1')).status).toBe(429);
+  it('counts each visitor separately, whichever proxies their requests come through', async () => {
+    const app = createApp({
+      clientOrigin,
+      writesPerMinute: 1,
+      visitorAddressHeader: 'cf-connecting-ip',
+    });
+    const writeAs = (visitor: string, proxies: string) =>
+      write(app, proxies).set('CF-Connecting-IP', visitor);
+
+    expect((await writeAs('203.0.113.1', '203.0.113.1, 10.0.0.1')).status).toBe(400);
+    expect((await writeAs('203.0.113.1', '203.0.113.1, 10.0.0.2')).status).toBe(429);
+    expect((await writeAs('203.0.113.2', '203.0.113.2, 10.0.0.1')).status).toBe(400);
+  });
+
+  it('ignores addresses that visitors claim for themselves', async () => {
+    const app = createApp({ clientOrigin, writesPerMinute: 1 });
+    expect((await write(app, '198.51.100.1').set('CF-Connecting-IP', '198.51.100.1')).status).toBe(
+      400,
+    );
+    expect((await write(app, '198.51.100.2').set('CF-Connecting-IP', '198.51.100.2')).status).toBe(
+      429,
+    );
   });
 });
