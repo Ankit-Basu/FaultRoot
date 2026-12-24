@@ -99,6 +99,15 @@ export function AppShell() {
         <main id="main" className="grow">
           <Outlet context={setDialog satisfies OpenDialog} />
         </main>
+        <footer className="mx-auto w-full max-w-7xl px-4 pt-4 pb-8 text-sm text-muted-foreground sm:px-6">
+          FaultRoot, a project by{' '}
+          <a
+            href="https://github.com/Ankit-Basu"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Ankit Basu
+          </a>
+        </footer>
         <SendAlertDialog
           open={dialog === 'alert'}
           onOpenChange={(open) => setDialog(open ? 'alert' : null)}

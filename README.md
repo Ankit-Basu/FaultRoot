@@ -1,5 +1,7 @@
 # FaultRoot
 
+By [Ankit Basu](https://github.com/Ankit-Basu)
+
 When something breaks in production, the first question is usually "what changed?" FaultRoot answers it. It takes an alert, follows the map of which service relies on which, and ranks the recent deploys, migrations, config changes and feature flags that could have caused the problem.
 
 **[Open the live demo](https://faultroot.onrender.com).** It runs on a free server that sleeps when nobody is using it, so the first visit can take about a minute. The online shop in it is made up. The live checks and commits come from my real projects.
@@ -211,7 +213,7 @@ Errors always look like this, with `details` when particular fields are wrong:
 
 ## Testing
 
-There are 170 tests: 105 for the server and 65 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The health checks are tested against a small web server that the tests start and break. The client tests run the real pages and replace only the network. GitHub's answers are replaced in both, so the tests work offline.
+There are 171 tests: 105 for the server and 66 for the client. The API tests send real HTTP requests to the app and use a real MongoDB in memory, so they cover validation, queries and indexes together. One of them sends several identical alerts at the same moment and checks that only one incident opens. The health checks are tested against a small web server that the tests start and break. The client tests run the real pages and replace only the network. GitHub's answers are replaced in both, so the tests work offline.
 
 GitHub Actions is set up to run linting, type checks, tests and builds on every push to `main`.
 
@@ -289,4 +291,4 @@ After:  Could not build the database indexes, so the API was not started.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE), copyright 2026 Ankit Basu

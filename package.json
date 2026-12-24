@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Incident tracker that ranks which recent change most likely caused an outage.",
+  "author": "Ankit Basu (https://github.com/Ankit-Basu)",
   "license": "MIT",
   "type": "module",
   "engines": {
