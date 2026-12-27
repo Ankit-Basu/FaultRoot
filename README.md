@@ -2,6 +2,8 @@
 
 When something breaks in production, the first question is usually "what changed?" FaultRoot is an incident tracker built around that question. It takes an alert, follows the map of which service relies on which, and ranks the recent deploys, migrations, config changes and feature flags that could have caused the problem.
 
+**Demo video:** [Watch the 83-second walkthrough](https://drive.google.com/file/d/1hUmvhMoxuR2-AOX86NA2P9UmhquJpvuT/view?usp=sharing). It has captions, and the voice is computer-made.
+
 **Live demo:** <https://faultroot.onrender.com>. It is on a free server that sleeps when nobody is using it, so the first visit can take about a minute.
 
 **Code0:** I used the [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) to trace how alerts are handled. It found a real bug in how the server starts, planned the fix, and wrote it with tests. [See the three tasks](#how-i-used-code0).
@@ -9,6 +11,12 @@ When something breaks in production, the first question is usually "what changed
 ![The overview page, with a failing checkout service at ground level. The services it affects branch upwards and the services it relies on grow down as roots. A path is lit from checkout to the most likely cause, a database migration.](docs/screenshots/overview-dark.webp)
 
 Here checkout is failing. The services above it are affected, the ones below are what it relies on, and the lit path leads to the most likely cause. The shop is made up. The live checks and commits in the demo come from my real projects.
+
+## Demo video
+
+[![A short preview of the demo video: checkout is failing, its likely causes are scored, a new release is ranked first, and a post-mortem is drafted.](docs/demo-preview.webp)](https://drive.google.com/file/d/1hUmvhMoxuR2-AOX86NA2P9UmhquJpvuT/view?usp=sharing)
+
+This is a silent preview. Click it to watch the full video, which records an alert from the moment it arrives until the incident is resolved.
 
 ## Features
 
